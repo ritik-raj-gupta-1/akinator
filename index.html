@@ -1,0 +1,1318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UTD Akinator 🔥 (by Ritik)</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts - Poppins -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <!-- html2canvas for screenshot functionality -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        /* Base styles for dark mode and layout */
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #1a1a1a;
+            background-image: radial-gradient(circle at 1px 1px, #3a3a3a 1px, transparent 0);
+            background-size: 20px 20px;
+            color: #e0e0e0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 1rem;
+            overflow: hidden;
+            animation: fadeIn 1s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        /* Glassmorphism container */
+        .container {
+            background: rgba(20, 20, 22, 0.75);
+            border-radius: 24px;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            width: 95%;
+            max-width: 500px;
+            padding: 2rem;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: center; 
+            min-height: 60vh;
+            max-height: 90vh;
+        }
+
+        /* Title styling */
+        .title {
+            font-size: 2rem;
+            font-weight: 700;
+            background: linear-gradient(90deg, #8A2BE2, #4169E1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+        }
+
+        .subtitle {
+            font-size: 1rem;
+            color: #a0a0a0;
+            margin-bottom: 2rem;
+        }
+
+        /* Question text with typing animation */
+        #question-text {
+            min-height: 80px; /* Reserve space to prevent layout shifts */
+            font-size: 1.25rem;
+            color: #f0f0f0;
+            line-height: 1.6;
+        }
+
+        /* Input field styling */
+        .input-field {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            padding: 12px 16px;
+            width: 100%;
+            color: #f0f0f0;
+            font-size: 1rem;
+            margin-bottom: 1.5rem;
+            transition: all 0.3s ease;
+        }
+        .input-field::placeholder {
+            color: #888;
+        }
+        .input-field:focus {
+            outline: none;
+            border-color: #8A2BE2;
+            box-shadow: 0 0 0 3px rgba(138, 43, 226, 0.3);
+        }
+
+        /* Button styles */
+        .btn {
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease-in-out;
+            border: none;
+            font-size: 1rem;
+            color: white;
+            position: relative;
+            overflow: hidden;
+            z-index: 1;
+        }
+        .btn:before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(120deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transition: all 0.5s;
+            z-index: -1;
+        }
+        .btn:hover:before {
+            left: 100%;
+        }
+        .btn:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+        }
+
+        .btn-primary {
+            background-image: linear-gradient(to right, #8A2BE2 0%, #4169E1 51%, #8A2BE2 100%);
+            background-size: 200% auto;
+        }
+        .btn-primary:hover {
+            background-position: right center;
+        }
+
+        .btn-secondary {
+            background-color: #333;
+            border: 1px solid #555;
+        }
+        .btn-secondary:hover {
+            background-color: #444;
+            border-color: #777;
+        }
+        
+        #button-area {
+            margin-top: 1.5rem;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 1rem;
+        }
+
+        /* Loading Spinner */
+        .loading-spinner {
+            width: 48px;
+            height: 48px;
+            border: 3px solid #FFF;
+            border-radius: 50%;
+            display: inline-block;
+            position: relative;
+            box-sizing: border-box;
+            animation: rotation 1s linear infinite;
+        }
+        .loading-spinner::after {
+            content: '';  
+            box-sizing: border-box;
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            width: 58px;
+            height: 58px;
+            border-radius: 50%;
+            border: 3px solid;
+            border-color: #8A2BE2 transparent;
+        }
+        @keyframes rotation {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        #loading-indicator {
+            color: #aaa;
+            font-weight: 600;
+        }
+
+        /* Message Display */
+        .message-box {
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 12px;
+            padding: 1rem;
+            margin-top: 1.5rem;
+            font-weight: 500;
+            font-size: 1rem;
+            border: 1px solid;
+            animation: popIn 0.5s ease;
+        }
+        @keyframes popIn {
+            from { opacity: 0; transform: scale(0.8); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        .message-success {
+            border-color: #22c55e;
+            color: #bbf7d0;
+        }
+        .message-error {
+            border-color: #ef4444;
+            color: #fecaca;
+        }
+        .message-info {
+            border-color: #3b82f6;
+            color: #bfdbfe;
+        }
+        
+        /* Utility */
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+    <div id="app" class="container">
+        <!-- Main content area -->
+        <div>
+            <h1 class="title">UTD Akinator</h1>
+            <p class="subtitle">by Ritik</p>
+            <div id="game-area">
+                <p id="question-text"></p>
+                <input type="text" id="user-input" class="input-field hidden" placeholder="Yahan type karo...">
+                <div id="loading-indicator" class="mt-8 hidden">
+                    <span class="loading-spinner"></span>
+                    <p id="loading-text" class="mt-4">Soch raha hoon...</p>
+                </div>
+            </div>
+            <div id="message-display" class="message-box mt-6 hidden"></div>
+        </div>
+        <!-- Bottom controls area -->
+        <div>
+            <div id="button-area">
+                <button id="start-button" class="btn btn-primary">Shuru Karein 🔥</button>
+                <button id="yes-button" class="btn btn-primary hidden">Haan</button>
+                <button id="no-button" class="btn btn-secondary hidden">Nahi</button>
+                <button id="submit-button" class="btn btn-primary hidden">Done</button>
+                <button id="restart-button" class="btn btn-secondary hidden">Phir se khelen</button>
+                <button id="student-insights-button" class="btn btn-primary hidden">Iski Pol Kholo ✨</button>
+                <!-- Universal Share Button -->
+                <button id="share-button" class="btn btn-primary hidden"><i class="fas fa-share-alt mr-2"></i>Share Karo</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- DATA ---
+        const studentsData = [
+             { name: "ANSHUL TAMRAKAR", rollNumber: "Y24120001", subjects: ["AIH", "ECONOMICS", "ANTHROPOLOGY"] },
+             { name: "KHUSHVEER SINGH", rollNumber: "Y24120002", subjects: ["AIH", "ECONOMICS", "ANTHROPOLOGY"] },
+             { name: "SHREYASHI JAIN", rollNumber: "Y24120003", subjects: ["AIH", "ECONOMICS", "ANTHROPOLOGY"] },
+             { name: "AAKASH ROHIT", rollNumber: "Y24120004", subjects: ["AIH", "ECONOMICS", "GEOGRAPHY"] },
+             { name: "AJAY PATEL", rollNumber: "Y24120005", subjects: ["AIH", "ECONOMICS", "GEOGRAPHY"] },
+             { name: "AMITESH SINGH", rollNumber: "Y24120006", subjects: ["AIH", "ECONOMICS", "GEOGRAPHY"] },
+             { name: "ANJALI VISHWAKARMA", rollNumber: "Y24120007", subjects: ["AIH", "ECONOMICS", "GEOGRAPHY"] },
+             { name: "ASMIT SINGH RAJPOOT", rollNumber: "Y24120008", subjects: ["AIH", "ECONOMICS", "GEOGRAPHY"] },
+             { name: "AYUSHI", rollNumber: "Y24120009", subjects: ["AIH", "ECONOMICS", "GEOGRAPHY"] },
+             { name: "DEEPAK YADAV", rollNumber: "Y24120010", subjects: ["AIH", "ECONOMICS", "GEOGRAPHY"] },
+             { name: "DUSHYANT YADAV", rollNumber: "Y24120011", subjects: ["AIH", "ECONOMICS", "GEOGRAPHY"] },
+             { name: "HEERENDRA SINGH GOND", rollNumber: "Y24120012", subjects: ["AIH", "ECONOMICS", "GEOGRAPHY"] },
+             { name: "MUSKAN SHEIKH", rollNumber: "Y24120013", subjects: ["AIH", "ECONOMICS", "GEOGRAPHY"] },
+             { name: "ΝΙΚΕΤA VISHWKARMA", rollNumber: "Y24120014", subjects: ["AIH", "ECONOMICS", "GEOGRAPHY"] },
+             { name: "RUDRA PRATAP SINGH CHO", rollNumber: "Y24120015", subjects: ["AIH", "ECONOMICS", "GEOGRAPHY"] },
+             { name: "SANDEEP IRPACHI", rollNumber: "Y24120016", subjects: ["AIH", "ECONOMICS", "GEOGRAPHY"] },
+             { name: "SANI RAM", rollNumber: "Y24120017", subjects: ["AIH", "ECONOMICS", "GEOGRAPHY"] },
+             { name: "SHRUTI TIWARI", rollNumber: "Y24120018", subjects: ["AIH", "ECONOMICS", "GEOGRAPHY"] },
+             { name: "VAIDEHI KILEDAR", rollNumber: "Y24120019", subjects: ["AIH", "ECONOMICS", "GEOGRAPHY"] },
+             { name: "ANKUSH KUMAR", rollNumber: "Y24120020", subjects: ["AIH", "ECONOMICS", "HINDI"] },
+             { name: "JYOTI GUPTA", rollNumber: "Y24120021", subjects: ["AIH", "ECONOMICS", "HINDI"] },
+             { name: "NEETESH AHIRWAR", rollNumber: "Y24120022", subjects: ["AIH", "ECONOMICS", "HINDI"] },
+             { name: "NIKHIL AHIRWAR", rollNumber: "Y24120023", subjects: ["AIH", "ECONOMICS", "HINDI"] },
+             { name: "RASHMI AHIRWAR", rollNumber: "Y24120024", subjects: ["AIH", "ECONOMICS", "HINDI"] },
+             { name: "ROHIT SURYAVANSHI", rollNumber: "Y24120025", subjects: ["AIH", "ECONOMICS", "HINDI"] },
+             { name: "RUPENDRA BAIGA", rollNumber: "Y24120026", subjects: ["AIH", "ECONOMICS", "HINDI"] },
+             { name: "PRACHI DAKSH", rollNumber: "Y24120027", subjects: ["AIH", "ECONOMICS", "MUSIC"] },
+             { name: "SHUBHAM KUSHWAHA", rollNumber: "Y24120028", subjects: ["AIH", "ECONOMICS", "MUSIC"] },
+             { name: "POORVI SAHU", rollNumber: "Y24120029", subjects: ["AIH", "ECONOMICS", "PHILOSOPHY"] },
+             { name: "SNEHA MOURYA", rollNumber: "Y24120030", subjects: ["AIH", "ECONOMICS", "PHILOSOPHY"] },
+             { name: "SOUMYA SHARMA", rollNumber: "Y24120031", subjects: ["AIH", "ECONOMICS", "PHILOSOPHY"] },
+             { name: "ADITYA SINGH GOND", rollNumber: "Y24120032", subjects: ["AIH", "ECONOMICS", "POLITICAL SCIENCE"] },
+             { name: "GUNGUN RAIKWAR", rollNumber: "Y24120033", subjects: ["AIH", "ECONOMICS", "POLITICAL SCIENCE"] },
+             { name: "JAYA KURMI", rollNumber: "Y24120034", subjects: ["AIH", "ECONOMICS", "POLITICAL SCIENCE"] },
+             { name: "PRINCE", rollNumber: "Y24120035", subjects: ["AIH", "ECONOMICS", "POLITICAL SCIENCE"] },
+             { name: "PUSHPENDRA PATEL", rollNumber: "Y24120036", subjects: ["AIH", "ECONOMICS", "POLITICAL SCIENCE"] },
+             { name: "RAGNI", rollNumber: "Y24120037", subjects: ["AIH", "ECONOMICS", "POLITICAL SCIENCE"] },
+             { name: "SANJANA KURMI", rollNumber: "Y24120038", subjects: ["AIH", "ECONOMICS", "POLITICAL SCIENCE"] },
+             { name: "SHREYA CHOUKSEY", rollNumber: "Y24120039", subjects: ["AIH", "ECONOMICS", "POLITICAL SCIENCE"] },
+             { name: "AKASH VERMA", rollNumber: "Y24120040", subjects: ["AIH", "ECONOMICS", "YOGIC SCIENCE"] },
+             { name: "VIJAY KUMAR", rollNumber: "Y24120041", subjects: ["AIH", "EDUCATION", "ANTHROPOLOGY"] },
+             { name: "ADITYA NAMDEV", rollNumber: "Y24120042", subjects: ["AIH", "EDUCATION", "GEOGRAPHY"] },
+             { name: "JYOTI DEVI", rollNumber: "Y24120043", subjects: ["AIH", "EDUCATION", "GEOGRAPHY"] },
+             { name: "DEVANSH RAJPOOT", rollNumber: "Y24120044", subjects: ["AIH", "EDUCATION", "HINDI"] },
+             { name: "GARIMA", rollNumber: "Y24120045", subjects: ["AIH", "EDUCATION", "HINDI"] },
+             { name: "KHUSHI AWADHIYA", rollNumber: "Y24120046", subjects: ["AIH", "EDUCATION", "HINDI"] },
+             { name: "RAGHAV RAM DANGI", rollNumber: "Y24120047", subjects: ["AIH", "EDUCATION", "HINDI"] },
+             { name: "RITIK AHIRWAR", rollNumber: "Y24120048", subjects: ["AIH", "EDUCATION", "HINDI"] },
+             { name: "SHILPI DEVI AHIRWAR", rollNumber: "Y24120049", subjects: ["AIH", "EDUCATION", "HINDI"] },
+             { name: "SNEHA DEVI LODH", rollNumber: "Y24120050", subjects: ["AIH", "EDUCATION", "HINDI"] },
+             { name: "BRAJ RAJAK", rollNumber: "Y24120051", subjects: ["AIH", "EDUCATION", "MUSIC"] },
+             { name: "AMAN PATEL", rollNumber: "Y24120052", subjects: ["AIH", "EDUCATION", "PHILOSOPHY"] },
+             { name: "LOKESH YADAV", rollNumber: "Y24120053", subjects: ["AIH", "EDUCATION", "PHILOSOPHY"] },
+             { name: "RIMJHIM RAJPOOT", rollNumber: "Y24120054", subjects: ["AIH", "EDUCATION", "PHILOSOPHY"] },
+             { name: "VIJAY AHIRWAR", rollNumber: "Y24120055", subjects: ["AIH", "EDUCATION", "PHILOSOPHY"] },
+             { name: "HARSHVARDHAN RAJ", rollNumber: "Y24120056", subjects: ["AIH", "EDUCATION", "POLITICAL SCIENCE"] },
+             { name: "SAGAR PANDEY", rollNumber: "Y24120057", subjects: ["AIH", "EDUCATION", "POLITICAL SCIENCE"] },
+             { name: "SONAM GANDHARV", rollNumber: "Y24120058", subjects: ["AIH", "EDUCATION", "POLITICAL SCIENCE"] },
+             { name: "SWPIN TIWARI", rollNumber: "Y24120059", subjects: ["AIH", "EDUCATION", "POLITICAL SCIENCE"] },
+             { name: "AARYA GOANTIYA", rollNumber: "Y24120060", subjects: ["AIH", "ENGLISH", "ANTHROPOLOGY"] },
+             { name: "ANIYA PARTE", rollNumber: "Y24120061", subjects: ["AIH", "ENGLISH", "ANTHROPOLOGY"] },
+             { name: "SATYAM SEN", rollNumber: "Y24120062", subjects: ["AIH", "ENGLISH", "ANTHROPOLOGY"] },
+             { name: "AASTHA JAIN", rollNumber: "Y24120063", subjects: ["AIH", "ENGLISH", "GEOGRAPHY"] },
+             { name: "AMAN KUMAR", rollNumber: "Y24120064", subjects: ["AIH", "ENGLISH", "GEOGRAPHY"] },
+             { name: "HARSH KUMAR", rollNumber: "Y24120065", subjects: ["AIH", "ENGLISH", "GEOGRAPHY"] },
+             { name: "KARTIK CHADAR", rollNumber: "Y24120066", subjects: ["AIH", "ENGLISH", "GEOGRAPHY"] },
+             { name: "KAUSHAL KUMAR", rollNumber: "Y24120067", subjects: ["AIH", "ENGLISH", "GEOGRAPHY"] },
+             { name: "MADHUR SINGH THAKUR", rollNumber: "Y24120068", subjects: ["AIH", "ENGLISH", "GEOGRAPHY"] },
+             { name: "MAHAK RAJPOOT", rollNumber: "Y24120069", subjects: ["AIH", "ENGLISH", "GEOGRAPHY"] },
+             { name: "MOHINI CHOUDHARY", rollNumber: "Y24120070", subjects: ["AIH", "ENGLISH", "GEOGRAPHY"] },
+             { name: "RADHIKA PATEL", rollNumber: "Y24120071", subjects: ["AIH", "ENGLISH", "GEOGRAPHY"] },
+             { name: "RIDDHIMA DAS", rollNumber: "Y24120072", subjects: ["AIH", "ENGLISH", "GEOGRAPHY"] },
+             { name: "SOURABH AHIRWAR", rollNumber: "Y24120073", subjects: ["AIH", "ENGLISH", "GEOGRAPHY"] },
+             { name: "TEJRAJ SINGH KUSHWAH", rollNumber: "Y24120074", subjects: ["AIH", "ENGLISH", "GEOGRAPHY"] },
+             { name: "VINEETA LODHI", rollNumber: "Y24120075", subjects: ["AIH", "ENGLISH", "GEOGRAPHY"] },
+             { name: "ABHAY DUBEY", rollNumber: "Y24120076", subjects: ["AIH", "ENGLISH", "PHILOSOPHY"] },
+             { name: "AKASH GHARU", rollNumber: "Y24120077", subjects: ["AIH", "ENGLISH", "POLITICAL SCIENCE"] },
+             { name: "ANUJ GOSWAMI", rollNumber: "Y24120078", subjects: ["AIH", "ENGLISH", "POLITICAL SCIENCE"] },
+             { name: "ANUSHKA CHADAR", rollNumber: "Y24120079", subjects: ["AIH", "ENGLISH", "POLITICAL SCIENCE"] },
+             { name: "HARSH DUBEY", rollNumber: "Y24120080", subjects: ["AIH", "ENGLISH", "POLITICAL SCIENCE"] },
+             { name: "HARSHIT DUBEY", rollNumber: "Y24120081", subjects: ["AIH", "ENGLISH", "POLITICAL SCIENCE"] },
+             { name: "HITESH RAJPOOT", rollNumber: "Y24120082", subjects: ["AIH", "ENGLISH", "POLITICAL SCIENCE"] },
+             { name: "IKRA KHAN", rollNumber: "Y24120083", subjects: ["AIH", "ENGLISH", "POLITICAL SCIENCE"] },
+             { name: "JYOTSANA PRADHAN", rollNumber: "Y24120084", subjects: ["AIH", "ENGLISH", "POLITICAL SCIENCE"] },
+             { name: "MAHESH KUMAR PATEL", rollNumber: "Y24120085", subjects: ["AIH", "ENGLISH", "POLITICAL SCIENCE"] },
+             { name: "SAAD AHMED", rollNumber: "Y24120086", subjects: ["AIH", "ENGLISH", "POLITICAL SCIENCE"] },
+             { name: "AGRATI AGRAWAL", rollNumber: "Y24120087", subjects: ["AIH", "HISTORY", "ANTHROPOLOGY"] },
+             { name: "SHUBHAM CHOUBEY", rollNumber: "Y24120088", subjects: ["AIH", "HISTORY", "ANTHROPOLOGY"] },
+             { name: "ARJUN SEN", rollNumber: "Y24120089", subjects: ["AIH", "HISTORY", "GEOGRAPHY"] },
+             { name: "МАНАK SONI", rollNumber: "Y24120090", subjects: ["AIH", "HISTORY", "GEOGRAPHY"] },
+             { name: "POORNIMA PATEL", rollNumber: "Y24120091", subjects: ["AIH", "HISTORY", "GEOGRAPHY"] },
+             { name: "PRADHUMN JOSHI", rollNumber: "Y24120092", subjects: ["AIH", "HISTORY", "GEOGRAPHY"] },
+             { name: "RASHI TOMAR", rollNumber: "Y24120093", subjects: ["AIH", "HISTORY", "GEOGRAPHY"] },
+             { name: "SRAVAN KUMAR MAHAR", rollNumber: "Y24120094", subjects: ["AIH", "HISTORY", "GEOGRAPHY"] },
+             { name: "SUBHECHHA SONI", rollNumber: "Y24120095", subjects: ["AIH", "HISTORY", "GEOGRAPHY"] },
+             { name: "ARTI GOUND", rollNumber: "Y24120096", subjects: ["AIH", "HISTORY", "HINDI"] },
+             { name: "BHAWNA YADAV", rollNumber: "Y24120097", subjects: ["AIH", "HISTORY", "HINDI"] },
+             { name: "BRIJESH KURMI", rollNumber: "Y24120098", subjects: ["AIH", "HISTORY", "HINDI"] },
+             { name: "HARI KRISHN DEV BARMAN", rollNumber: "Y24120099", subjects: ["AIH", "HISTORY", "HINDI"] },
+             { name: "MUSKAN BANO", rollNumber: "Y24120100", subjects: ["AIH", "HISTORY", "HINDI"] },
+             { name: "NITESH KUMAR VAISHYA", rollNumber: "Y24120101", subjects: ["AIH", "HISTORY", "HINDI"] },
+             { name: "ABHIMAN SINGH", rollNumber: "Y24120102", subjects: ["AIH", "HISTORY", "POLITICAL SCIENCE"] },
+             { name: "ALOK KUMAR", rollNumber: "Y24120103", subjects: ["AIH", "HISTORY", "POLITICAL SCIENCE"] },
+             { name: "ANUSHKA THAKUR DANGI", rollNumber: "Y24120104", subjects: ["AIH", "HISTORY", "POLITICAL SCIENCE"] },
+             { name: "AYUSH KUMAR", rollNumber: "Y24120105", subjects: ["AIH", "HISTORY", "POLITICAL SCIENCE"] },
+             { name: "DEEKSHA GADARIYA", rollNumber: "Y24120106", subjects: ["AIH", "HISTORY", "POLITICAL SCIENCE"] },
+             { name: "PAYAL CHADAR", rollNumber: "Y24120107", subjects: ["AIH", "HISTORY", "POLITICAL SCIENCE"] },
+             { name: "PRIYAM VEER PAL", rollNumber: "Y24120108", subjects: ["AIH", "HISTORY", "POLITICAL SCIENCE"] },
+             { name: "PRIYANSHU SINGH GOND", rollNumber: "Y24120109", subjects: ["AIH", "HISTORY", "POLITICAL SCIENCE"] },
+             { name: "RAVISHANKAR PANIKA", rollNumber: "Y24120110", subjects: ["AIH", "HISTORY", "POLITICAL SCIENCE"] },
+             { name: "SHIVANSH SHUKLA", rollNumber: "Y24120111", subjects: ["AIH", "HISTORY", "POLITICAL SCIENCE"] },
+             { name: "SHOURYA AGRAWAL", rollNumber: "Y24120112", subjects: ["AIH", "HISTORY", "POLITICAL SCIENCE"] },
+             { name: "SUPRIYA MISHRA", rollNumber: "Y24120113", subjects: ["AIH", "HISTORY", "POLITICAL SCIENCE"] },
+             { name: "UTSAV RAJ", rollNumber: "Y24120114", subjects: ["AIH", "HISTORY", "POLITICAL SCIENCE"] },
+             { name: "VANSHIKA MISHRA", rollNumber: "Y24120115", subjects: ["AIH", "HISTORY", "POLITICAL SCIENCE"] },
+             { name: "HARSH LODHI", rollNumber: "Y24120116", subjects: ["AIH", "LINGUISTICS", "ANTHROPOLOGY"] },
+             { name: "AARYAN VISHWAKARMA", rollNumber: "Y24120117", subjects: ["AIH", "LINGUISTICS", "GEOGRAPHY"] },
+             { name: "ARVIND SINGH GOUND", rollNumber: "Y24120118", subjects: ["AIH", "LINGUISTICS", "GEOGRAPHY"] },
+             { name: "VAISHALI RAJPOOT", rollNumber: "Y24120119", subjects: ["AIH", "LINGUISTICS", "GEOGRAPHY"] },
+             { name: "LAKHAN SAHU", rollNumber: "Y24120120", subjects: ["AIH", "LINGUISTICS", "MUSIC"] },
+             { name: "KASHISH MISHRA", rollNumber: "Y24120121", subjects: ["AIH", "LINGUISTICS", "PHILOSOPHY"] },
+             { name: "NAMAN KUMAR", rollNumber: "Y24120122", subjects: ["AIH", "LINGUISTICS", "POLITICAL SCIENCE"] },
+             { name: "RAJEEV DANGI", rollNumber: "Y24120123", subjects: ["AIH", "LINGUISTICS", "POLITICAL SCIENCE"] },
+             { name: "YUVRAJ PRAJAPATI", rollNumber: "Y24120124", subjects: ["AIH", "LINGUISTICS", "POLITICAL SCIENCE"] },
+             { name: "SUSHIL KUMAR", rollNumber: "Y24120125", subjects: ["AIH", "MATHS", "PHILOSOPHY"] },
+             { name: "SHIVANI PRAJAPATI", rollNumber: "Y24120126", subjects: ["AIH", "MATHS", "POLITICAL SCIENCE"] },
+             { name: "RITIK RAJ", rollNumber: "Y24120127", subjects: ["AIH", "STATISTICS", "ANTHROPOLOGY"] },
+             { name: "AKSHARA AWASTHI", rollNumber: "Y24120128", subjects: ["AIH", "STATISTICS", "PHILOSOPHY"] },
+             { name: "BOBIRAJA AHIRWAR", rollNumber: "Y24120129", subjects: ["CRIMINOLOGY", "ECONOMICS", "ANTHROPOLOGY"] },
+             { name: "KHUSHI SONI", rollNumber: "Y24120599", subjects: ["CRIMINOLOGY", "LINGUISTICS", "ANTHROPOLOGY"] },
+             { name: "SOURABH SINGH LODHI", rollNumber: "Y24120131", subjects: ["CRIMINOLOGY", "ECONOMICS", "ANTHROPOLOGY"] },
+             { name: "AMAR MEHRA", rollNumber: "Y24120132", subjects: ["CRIMINOLOGY", "ECONOMICS", "GEOGRAPHY"] },
+             { name: "KHUSHI JAIN", rollNumber: "Y24120133", subjects: ["CRIMINOLOGY", "ECONOMICS", "GEOGRAPHY"] },
+             { name: "NAYAN KUMAR TRIPATHI", rollNumber: "Y24120134", subjects: ["CRIMINOLOGY", "ECONOMICS", "GEOGRAPHY"] },
+             { name: "PRATEEK PATEL", rollNumber: "Y24120135", subjects: ["CRIMINOLOGY", "ECONOMICS", "GEOGRAPHY"] },
+             { name: "SANJAY KUMAR", rollNumber: "Y24120136", subjects: ["CRIMINOLOGY", "ECONOMICS", "GEOGRAPHY"] },
+             { name: "TARANJEET SINGH", rollNumber: "Y24120137", subjects: ["CRIMINOLOGY", "ECONOMICS", "GEOGRAPHY"] },
+             { name: "YASHWANT LODHI", rollNumber: "Y24120138", subjects: ["CRIMINOLOGY", "ECONOMICS", "GEOGRAPHY"] },
+             { name: "PRASHANT PATEL", rollNumber: "Y24120139", subjects: ["CRIMINOLOGY", "ECONOMICS", "HINDI"] },
+             { name: "SHIVNARAYAN AHIRWAR", rollNumber: "Y24120140", subjects: ["CRIMINOLOGY", "ECONOMICS", "HINDI"] },
+             { name: "TANU RAIKWAR", rollNumber: "Y24120141", subjects: ["CRIMINOLOGY", "ECONOMICS", "HINDI"] },
+             { name: "BHUMI BHARADWAJ", rollNumber: "Y24120142", subjects: ["CRIMINOLOGY", "ECONOMICS", "PHILOSOPHY"] },
+             { name: "KHYATI TIWARI", rollNumber: "Y24120143", subjects: ["CRIMINOLOGY", "ECONOMICS", "PHILOSOPHY"] },
+             { name: "JIYA JAIN", rollNumber: "Y24120144", subjects: ["CRIMINOLOGY", "ECONOMICS", "POLITICAL SCIENCE"] },
+             { name: "MAYANK DAGOUR", rollNumber: "Y24120145", subjects: ["CRIMINOLOGY", "ECONOMICS", "POLITICAL SCIENCE"] },
+             { name: "MEGHA", rollNumber: "Y24120146", subjects: ["CRIMINOLOGY", "ECONOMICS", "POLITICAL SCIENCE"] },
+             { name: "MEGHA DAHAYAT", rollNumber: "Y24120147", subjects: ["CRIMINOLOGY", "ECONOMICS", "POLITICAL SCIENCE"] },
+             { name: "NANCY YADAV", rollNumber: "Y24120148", subjects: ["CRIMINOLOGY", "ECONOMICS", "POLITICAL SCIENCE"] },
+             { name: "SALONI MALVIYA", rollNumber: "Y24120149", subjects: ["CRIMINOLOGY", "ECONOMICS", "POLITICAL SCIENCE"] },
+             { name: "JAYA RAIKWAR", rollNumber: "Y24120150", subjects: ["CRIMINOLOGY", "EDUCATION", "ANTHROPOLOGY"] },
+             { name: "KUNDAN RAJAK", rollNumber: "Y24120151", subjects: ["CRIMINOLOGY", "EDUCATION", "ANTHROPOLOGY"] },
+             { name: "VINAY SINGH THAKUR", rollNumber: "Y24120152", subjects: ["CRIMINOLOGY", "EDUCATION", "ANTHROPOLOGY"] },
+             { name: "MAHAK BARMAN", rollNumber: "Y24120153", subjects: ["CRIMINOLOGY", "EDUCATION", "GEOGRAPHY"] },
+             { name: "RAHUL SINGH", rollNumber: "Y24120154", subjects: ["CRIMINOLOGY", "EDUCATION", "GEOGRAPHY"] },
+             { name: "SANTOSH AHIRWAR", rollNumber: "Y24120155", subjects: ["CRIMINOLOGY", "EDUCATION", "GEOGRAPHY"] },
+             { name: "ABHILASHA RAJE SINGH BU", rollNumber: "Y24120156", subjects: ["CRIMINOLOGY", "EDUCATION", "HINDI"] },
+             { name: "AKASH LODHI", rollNumber: "Y24120157", subjects: ["CRIMINOLOGY", "EDUCATION", "HINDI"] },
+             { name: "AMIT LODHI", rollNumber: "Y24120158", subjects: ["CRIMINOLOGY", "EDUCATION", "HINDI"] },
+             { name: "ANURAG DANGI", rollNumber: "Y24120159", subjects: ["CRIMINOLOGY", "EDUCATION", "HINDI"] },
+             { name: "DIVYANJALI SHARMA", rollNumber: "Y24120160", subjects: ["CRIMINOLOGY", "EDUCATION", "HINDI"] },
+             { name: "KARTIK BALMIKI", rollNumber: "Y24120161", subjects: ["CRIMINOLOGY", "EDUCATION", "HINDI"] },
+             { name: "KHUSHBOO PATEL", rollNumber: "Y24120162", subjects: ["CRIMINOLOGY", "EDUCATION", "HINDI"] },
+             { name: "KSHAMA SINGH", rollNumber: "Y24120163", subjects: ["CRIMINOLOGY", "EDUCATION", "HINDI"] },
+             { name: "KUMKUM GOUND", rollNumber: "Y24120164", subjects: ["CRIMINOLOGY", "EDUCATION", "HINDI"] },
+             { name: "MANMENDRA ATHIYA", rollNumber: "Y24120165", subjects: ["CRIMINOLOGY", "EDUCATION", "HINDI"] },
+             { name: "MEGHRAJ LODHI", rollNumber: "Y24120166", subjects: ["CRIMINOLOGY", "EDUCATION", "HINDI"] },
+             { name: "NAYAN PRAJAPATI", rollNumber: "Y24120167", subjects: ["CRIMINOLOGY", "EDUCATION", "HINDI"] },
+             { name: "PRACHI KUSAMYA", rollNumber: "Y24120168", subjects: ["CRIMINOLOGY", "EDUCATION", "HINDI"] },
+             { name: "RAVINA YADAV", rollNumber: "Y24120169", subjects: ["CRIMINOLOGY", "EDUCATION", "HINDI"] },
+             { name: "RINKI SEN", rollNumber: "Y24120170", subjects: ["CRIMINOLOGY", "EDUCATION", "HINDI"] },
+             { name: "ROHIT SAINI", rollNumber: "Y24120171", subjects: ["CRIMINOLOGY", "EDUCATION", "HINDI"] },
+             { name: "SHOHIB HUSSAIN", rollNumber: "Y24120172", subjects: ["CRIMINOLOGY", "EDUCATION", "HINDI"] },
+             { name: "KARISHMA TIWARI", rollNumber: "Y24120173", subjects: ["CRIMINOLOGY", "EDUCATION", "MUSIC"] },
+             { name: "NIKITA THAKUR", rollNumber: "Y24120174", subjects: ["CRIMINOLOGY", "EDUCATION", "MUSIC"] },
+             { name: "ΑΝIKET SAHU", rollNumber: "Y24120175", subjects: ["CRIMINOLOGY", "EDUCATION", "PHILOSOPHY"] },
+             { name: "RACHNA YADAV", rollNumber: "Y24120176", subjects: ["CRIMINOLOGY", "EDUCATION", "PHILOSOPHY"] },
+             { name: "REETESH RAJAK", rollNumber: "Y24120177", subjects: ["CRIMINOLOGY", "EDUCATION", "PHILOSOPHY"] },
+             { name: "UDAY VISHWAKARMA", rollNumber: "Y24120178", subjects: ["CRIMINOLOGY", "EDUCATION", "PHILOSOPHY"] },
+             { name: "UDAY YADAV", rollNumber: "Y24120179", subjects: ["CRIMINOLOGY", "EDUCATION", "PHILOSOPHY"] },
+             { name: "VISHVJEET SINGH DANGI", rollNumber: "Y24120180", subjects: ["CRIMINOLOGY", "EDUCATION", "PHILOSOPHY"] },
+             { name: "NITIN PATEL", rollNumber: "Y24120181", subjects: ["CRIMINOLOGY", "EDUCATION", "POLITICAL SCIENCE"] },
+             { name: "RAJ THAKUR", rollNumber: "Y24120182", subjects: ["CRIMINOLOGY", "EDUCATION", "POLITICAL SCIENCE"] },
+             { name: "ROHIT THAKURIYA", rollNumber: "Y24120183", subjects: ["CRIMINOLOGY", "EDUCATION", "POLITICAL SCIENCE"] },
+             { name: "BHARTESHU GRAY", rollNumber: "Y24120184", subjects: ["CRIMINOLOGY", "ENGLISH", "ANTHROPOLOGY"] },
+             { name: "RAGINI GOUND", rollNumber: "Y24120185", subjects: ["CRIMINOLOGY", "ENGLISH", "ANTHROPOLOGY"] },
+             { name: "RAHUL SINGH", rollNumber: "Y24120186", subjects: ["CRIMINOLOGY", "ENGLISH", "ANTHROPOLOGY"] },
+             { name: "RAMPAL SINGH THAKUR", rollNumber: "Y24120187", subjects: ["CRIMINOLOGY", "ENGLISH", "ANTHROPOLOGY"] },
+             { name: "SHREYA THAKUR", rollNumber: "Y24120188", subjects: ["CRIMINOLOGY", "ENGLISH", "ANTHROPOLOGY"] },
+             { name: "JAY YADAV", rollNumber: "Y24120189", subjects: ["CRIMINOLOGY", "ENGLISH", "GEOGRAPHY"] },
+             { name: "RONIT YADAV", rollNumber: "Y24120190", subjects: ["CRIMINOLOGY", "ENGLISH", "GEOGRAPHY"] },
+             { name: "AALIYA KHAN", rollNumber: "Y24120191", subjects: ["CRIMINOLOGY", "ENGLISH", "MUSIC"] },
+             { name: "HARSH JORIYA VANSH", rollNumber: "Y24120192", subjects: ["CRIMINOLOGY", "ENGLISH", "PHILOSOPHY"] },
+             { name: "PAVAN AHIRWAR", rollNumber: "Y24120193", subjects: ["CRIMINOLOGY", "ENGLISH", "PHILOSOPHY"] },
+             { name: "SANSKRITI SINGH RAJPUT", rollNumber: "Y24120194", subjects: ["CRIMINOLOGY", "ENGLISH", "PHILOSOPHY"] },
+             { name: "SURYANSHI SINGHAI", rollNumber: "Y24120195", subjects: ["CRIMINOLOGY", "ENGLISH", "PHILOSOPHY"] },
+             { name: "AMAR TIWARI", rollNumber: "Y24120196", subjects: ["CRIMINOLOGY", "ENGLISH", "POLITICAL SCIENCE"] },
+             { name: "DEEPALI CHOUDHARY", rollNumber: "Y24120197", subjects: ["CRIMINOLOGY", "ENGLISH", "POLITICAL SCIENCE"] },
+             { name: "GARIMA KARNANI", rollNumber: "Y24120198", subjects: ["CRIMINOLOGY", "ENGLISH", "POLITICAL SCIENCE"] },
+             { name: "SACHIN AHIRWAR", rollNumber: "Y24120199", subjects: ["CRIMINOLOGY", "ENGLISH", "POLITICAL SCIENCE"] },
+             { name: "SHIFA QURESHI", rollNumber: "Y24120200", subjects: ["CRIMINOLOGY", "ENGLISH", "POLITICAL SCIENCE"] },
+             { name: "SHREJAL TIWARI", rollNumber: "Y24120201", subjects: ["CRIMINOLOGY", "ENGLISH", "POLITICAL SCIENCE"] },
+             { name: "SHUBHI PATEL", rollNumber: "Y24120202", subjects: ["CRIMINOLOGY", "ENGLISH", "POLITICAL SCIENCE"] },
+             { name: "ABHISHEK YADAV", rollNumber: "Y24120203", subjects: ["CRIMINOLOGY", "HISTORY", "ANTHROPOLOGY"] },
+             { name: "ADITYA SINGH", rollNumber: "Y24120204", subjects: ["CRIMINOLOGY", "HISTORY", "ANTHROPOLOGY"] },
+             { name: "AVINASH AHIRWAR", rollNumber: "Y24120205", subjects: ["CRIMINOLOGY", "HISTORY", "ANTHROPOLOGY"] },
+             { name: "HARSH KHANGAR", rollNumber: "Y24120206", subjects: ["CRIMINOLOGY", "HISTORY", "ANTHROPOLOGY"] },
+             { name: "KRISH YADAV", rollNumber: "Y24120207", subjects: ["CRIMINOLOGY", "HISTORY", "ANTHROPOLOGY"] },
+             { name: "GANGA AHIRWAR", rollNumber: "Y24120208", subjects: ["CRIMINOLOGY", "HISTORY", "GEOGRAPHY"] },
+             { name: "KHUSHI JAT", rollNumber: "Y24120209", subjects: ["CRIMINOLOGY", "HISTORY", "GEOGRAPHY"] },
+             { name: "NITIN AHIRWAR", rollNumber: "Y24120210", subjects: ["CRIMINOLOGY", "HISTORY", "GEOGRAPHY"] },
+             { name: "SNEHA MISHRA", rollNumber: "Y24120211", subjects: ["CRIMINOLOGY", "HISTORY", "GEOGRAPHY"] },
+             { name: "AARYA MODI", rollNumber: "Y24120212", subjects: ["CRIMINOLOGY", "HISTORY", "HINDI"] },
+             { name: "ASHISH LODHI", rollNumber: "Y24120213", subjects: ["CRIMINOLOGY", "HISTORY", "HINDI"] },
+             { name: "BHOOMIKA SHRIVASTAVA", rollNumber: "Y24120214", subjects: ["CRIMINOLOGY", "HISTORY", "HINDI"] },
+             { name: "LUCKY", rollNumber: "Y24120215", subjects: ["CRIMINOLOGY", "HISTORY", "HINDI"] },
+             { name: "MAGHENDRA SINGH", rollNumber: "Y24120216", subjects: ["CRIMINOLOGY", "HISTORY", "HINDI"] },
+             { name: "NEELAM PATEL", rollNumber: "Y24120217", subjects: ["CRIMINOLOGY", "HISTORY", "HINDI"] },
+             { name: "PANKAJ LAKHERA", rollNumber: "Y24120218", subjects: ["CRIMINOLOGY", "HISTORY", "HINDI"] },
+             { name: "SACHIN YADAV", rollNumber: "Y24120219", subjects: ["CRIMINOLOGY", "HISTORY", "HINDI"] },
+             { name: "SAPNA PATEL", rollNumber: "Y24120220", subjects: ["CRIMINOLOGY", "HISTORY", "HINDI"] },
+             { name: "SHUBHI TIWARI", rollNumber: "Y24120221", subjects: ["CRIMINOLOGY", "HISTORY", "HINDI"] },
+             { name: "SOMESH KURMI", rollNumber: "Y24120222", subjects: ["CRIMINOLOGY", "HISTORY", "HINDI"] },
+             { name: "SUMIT TAMRAKAR", rollNumber: "Y24120223", subjects: ["CRIMINOLOGY", "HISTORY", "HINDI"] },
+             { name: "VIJAY KUMAR PATEL", rollNumber: "Y24120224", subjects: ["CRIMINOLOGY", "HISTORY", "HINDI"] },
+             { name: "PIYUSH CHOUDHARY", rollNumber: "Y24120225", subjects: ["CRIMINOLOGY", "HISTORY", "PHILOSOPHY"] },
+             { name: "SHOURYA MISHRA", rollNumber: "Y24120226", subjects: ["CRIMINOLOGY", "HISTORY", "PHILOSOPHY"] },
+             { name: "AARYA NAMDEO", rollNumber: "Y24120227", subjects: ["CRIMINOLOGY", "HISTORY", "POLITICAL SCIENCE"] },
+             { name: "ΑΝKIT KUMAR RAI", rollNumber: "Y24120228", subjects: ["CRIMINOLOGY", "HISTORY", "POLITICAL SCIENCE"] },
+             { name: "ANUJ SINGH", rollNumber: "Y24120229", subjects: ["CRIMINOLOGY", "HISTORY", "POLITICAL SCIENCE"] },
+             { name: "BHAWESH KUMAR BHASKA", rollNumber: "Y24120230", subjects: ["CRIMINOLOGY", "HISTORY", "POLITICAL SCIENCE"] },
+             { name: "CHANDA RAJAK", rollNumber: "Y24120231", subjects: ["CRIMINOLOGY", "HISTORY", "POLITICAL SCIENCE"] },
+             { name: "DEEPANSHU PRAJAPATI", rollNumber: "Y24120232", subjects: ["CRIMINOLOGY", "HISTORY", "POLITICAL SCIENCE"] },
+             { name: "KRISHNA JADIYA", rollNumber: "Y24120233", subjects: ["CRIMINOLOGY", "HISTORY", "POLITICAL SCIENCE"] },
+             { name: "LALIT AHIRWAR", rollNumber: "Y24120234", subjects: ["CRIMINOLOGY", "HISTORY", "POLITICAL SCIENCE"] },
+             { name: "MADHUR SINGH GHOSHI", rollNumber: "Y24120235", subjects: ["CRIMINOLOGY", "HISTORY", "POLITICAL SCIENCE"] },
+             { name: "MAYANK SEN", rollNumber: "Y24120236", subjects: ["CRIMINOLOGY", "HISTORY", "POLITICAL SCIENCE"] },
+             { name: "MOUSAM TIWARI", rollNumber: "Y24120237", subjects: ["CRIMINOLOGY", "HISTORY", "POLITICAL SCIENCE"] },
+             { name: "RAHUL KHANGAR", rollNumber: "Y24120238", subjects: ["CRIMINOLOGY", "HISTORY", "POLITICAL SCIENCE"] },
+             { name: "SAHIL SINGH GOND", rollNumber: "Y24120239", subjects: ["CRIMINOLOGY", "HISTORY", "POLITICAL SCIENCE"] },
+             { name: "SNEHA DANGI", rollNumber: "Y24120240", subjects: ["CRIMINOLOGY", "HISTORY", "POLITICAL SCIENCE"] },
+             { name: "SWATI RAJAK", rollNumber: "Y24120241", subjects: ["CRIMINOLOGY", "HISTORY", "POLITICAL SCIENCE"] },
+             { name: "SWEETY KAROSIA", rollNumber: "Y24120242", subjects: ["CRIMINOLOGY", "HISTORY", "POLITICAL SCIENCE"] },
+             { name: "ZEESHAN KHAN", rollNumber: "Y24120243", subjects: ["CRIMINOLOGY", "HISTORY", "POLITICAL SCIENCE"] },
+             { name: "ARJUN PATEL", rollNumber: "Y24120244", subjects: ["CRIMINOLOGY", "LINGUISTICS", "ANTHROPOLOGY"] },
+             { name: "DEEPAK SANJAY MUNDHE", rollNumber: "Y24120245", subjects: ["CRIMINOLOGY", "LINGUISTICS", "ANTHROPOLOGY"] },
+             { name: "NANCY PANDEY", rollNumber: "Y24120246", subjects: ["CRIMINOLOGY", "LINGUISTICS", "ANTHROPOLOGY"] },
+             { name: "AVNI VISHWAKARMA", rollNumber: "Y24120247", subjects: ["CRIMINOLOGY", "LINGUISTICS", "GEOGRAPHY"] },
+             { name: "AADARSH DUBEY", rollNumber: "Y24120248", subjects: ["CRIMINOLOGY", "LINGUISTICS", "PHILOSOPHY"] },
+             { name: "ARYAN SINGH JADAUN", rollNumber: "Y24120249", subjects: ["CRIMINOLOGY", "LINGUISTICS", "PHILOSOPHY"] },
+             { name: "AVIRAL TIWARI", rollNumber: "Y24120250", subjects: ["CRIMINOLOGY", "LINGUISTICS", "PHILOSOPHY"] },
+             { name: "CHANDRA PRAKASH SINGH", rollNumber: "Y24120251", subjects: ["CRIMINOLOGY", "LINGUISTICS", "PHILOSOPHY"] },
+             { name: "KHUSHI SALUJA", rollNumber: "Y24120252", subjects: ["CRIMINOLOGY", "LINGUISTICS", "PHILOSOPHY"] },
+             { name: "LUCKY PATEL", rollNumber: "Y24120253", subjects: ["CRIMINOLOGY", "LINGUISTICS", "PHILOSOPHY"] },
+             { name: "MOHY KESHARWANI", rollNumber: "Y24120254", subjects: ["CRIMINOLOGY", "LINGUISTICS", "PHILOSOPHY"] },
+             { name: "SAKSHI RAIKWAR", rollNumber: "Y24120255", subjects: ["CRIMINOLOGY", "LINGUISTICS", "PHILOSOPHY"] },
+             { name: "HIMANSHI THAKUR", rollNumber: "Y24120256", subjects: ["CRIMINOLOGY", "MATHS", "HINDI"] },
+             { name: "OM YADAV", rollNumber: "Y24120257", subjects: ["CRIMINOLOGY", "MATHS", "MUSIC"] },
+             { name: "ARJAN JULAHA", rollNumber: "Y24120258", subjects: ["POLITICAL SCIENCE", "CRIMINOLOGY", "ECONOMICS"] },
+             { name: "MOHD TALHA RANGREJ", rollNumber: "Y24120259", subjects: ["POLITICAL SCIENCE", "EDUCATION", "URDU"] },
+             { name: "AYUSH AHIRWAR", rollNumber: "Y24120260", subjects: ["PSYCHOLOGY", "ECONOMICS", "ANTHROPOLOGY"] },
+             { name: "NEERAJ YADAV", rollNumber: "Y24120261", subjects: ["PSYCHOLOGY", "ECONOMICS", "ANTHROPOLOGY"] },
+             { name: "PRINCE PATEL", rollNumber: "Y24120262", subjects: ["PSYCHOLOGY", "ECONOMICS", "GEOGRAPHY"] },
+             { name: "VAISHNAVI RATHORE", rollNumber: "Y24120263", subjects: ["PSYCHOLOGY", "ECONOMICS", "GEOGRAPHY"] },
+             { name: "AMAN SINGH", rollNumber: "Y24120264", subjects: ["PSYCHOLOGY", "ECONOMICS", "HINDI"] },
+             { name: "SUMIT RAJAK", rollNumber: "Y24120265", subjects: ["PSYCHOLOGY", "ECONOMICS", "HINDI"] },
+             { name: "UPENDRA RAJGIR", rollNumber: "Y24120266", subjects: ["PSYCHOLOGY", "ECONOMICS", "HINDI"] },
+             { name: "VIJAY AHIRWAR", rollNumber: "Y24120267", subjects: ["PSYCHOLOGY", "ECONOMICS", "HINDI"] },
+             { name: "ABHILASH AHIRWAR", rollNumber: "Y24120268", subjects: ["PSYCHOLOGY", "ECONOMICS", "PHILOSOPHY"] },
+             { name: "ADITYA AATHIYA", rollNumber: "Y24120269", subjects: ["PSYCHOLOGY", "ECONOMICS", "PHILOSOPHY"] },
+             { name: "ANJANA YADAV", rollNumber: "Y24120270", subjects: ["PSYCHOLOGY", "ECONOMICS", "PHILOSOPHY"] },
+             { name: "KULDEEP RAIKWAR", rollNumber: "Y24120271", subjects: ["PSYCHOLOGY", "ECONOMICS", "PHILOSOPHY"] },
+             { name: "SHREYA DWIVEDI", rollNumber: "Y24120272", subjects: ["PSYCHOLOGY", "ECONOMICS", "PHILOSOPHY"] },
+             { name: "ARYA SHRIVASTAVA", rollNumber: "Y24120273", subjects: ["PSYCHOLOGY", "ECONOMICS", "POLITICAL SCIENCE"] },
+             { name: "BHOOMI SAHU", rollNumber: "Y24120274", subjects: ["PSYCHOLOGY", "ECONOMICS", "POLITICAL SCIENCE"] },
+             { name: "NANDNI SONI", rollNumber: "Y24120275", subjects: ["PSYCHOLOGY", "ECONOMICS", "POLITICAL SCIENCE"] },
+             { name: "PARTH YADAV", rollNumber: "Y24120276", subjects: ["PSYCHOLOGY", "ECONOMICS", "POLITICAL SCIENCE"] },
+             { name: "RAKSHA CHATURVEDI", rollNumber: "Y24120277", subjects: ["PSYCHOLOGY", "ECONOMICS", "POLITICAL SCIENCE"] },
+             { name: "SOHAN AHIRWAR", rollNumber: "Y24120278", subjects: ["PSYCHOLOGY", "ECONOMICS", "POLITICAL SCIENCE"] },
+             { name: "SUJAL KUMAR", rollNumber: "Y24120279", subjects: ["PSYCHOLOGY", "ECONOMICS", "POLITICAL SCIENCE"] },
+             { name: "ADITYA VINODIYA", rollNumber: "Y24120280", subjects: ["PSYCHOLOGY", "EDUCATION", "ANTHROPOLOGY"] },
+             { name: "KASHISH", rollNumber: "Y24120281", subjects: ["PSYCHOLOGY", "EDUCATION", "ANTHROPOLOGY"] },
+             { name: "RIMJHIM SONI", rollNumber: "Y24120282", subjects: ["PSYCHOLOGY", "EDUCATION", "ANTHROPOLOGY"] },
+             { name: "SHIVANSHU MISHRA", rollNumber: "Y24120283", subjects: ["PSYCHOLOGY", "EDUCATION", "ANTHROPOLOGY"] },
+             { name: "AKSHAY AHIRWAR", rollNumber: "Y24120284", subjects: ["PSYCHOLOGY", "EDUCATION", "HINDI"] },
+             { name: "DHARMENDRA YADAV", rollNumber: "Y24120285", subjects: ["PSYCHOLOGY", "EDUCATION", "HINDI"] },
+             { name: "GOURI SONI", rollNumber: "Y24120286", subjects: ["PSYCHOLOGY", "EDUCATION", "HINDI"] },
+             { name: "ΝΙKHIL KUMAR YADAV", rollNumber: "Y24120287", subjects: ["PSYCHOLOGY", "EDUCATION", "HINDI"] },
+             { name: "JAGRUTI PATEL", rollNumber: "Y24120288", subjects: ["PSYCHOLOGY", "EDUCATION", "PHILOSOPHY"] },
+             { name: "PRAKASH RAJAK", rollNumber: "Y24120289", subjects: ["PSYCHOLOGY", "EDUCATION", "PHILOSOPHY"] },
+             { name: "PRIYANSH KUMAR MISHRA", rollNumber: "Y24120290", subjects: ["PSYCHOLOGY", "EDUCATION", "PHILOSOPHY"] },
+             { name: "VISHANT YADAV", rollNumber: "Y24120291", subjects: ["PSYCHOLOGY", "EDUCATION", "PHILOSOPHY"] },
+             { name: "KAJAL AHIRWAR", rollNumber: "Y24120292", subjects: ["PSYCHOLOGY", "EDUCATION", "POLITICAL SCIENCE"] },
+             { name: "ABHI YADAV", rollNumber: "Y24120293", subjects: ["PSYCHOLOGY", "ENGLISH", "ANTHROPOLOGY"] },
+             { name: "ADITYA TIWARI", rollNumber: "Y24120294", subjects: ["PSYCHOLOGY", "ENGLISH", "ANTHROPOLOGY"] },
+             { name: "BANI YADAV", rollNumber: "Y24120295", subjects: ["PSYCHOLOGY", "ENGLISH", "ANTHROPOLOGY"] },
+             { name: "KRASHITA PANDEY", rollNumber: "Y24120296", subjects: ["PSYCHOLOGY", "ENGLISH", "ANTHROPOLOGY"] },
+             { name: "PAWAN KUMAR", rollNumber: "Y24120297", subjects: ["PSYCHOLOGY", "ENGLISH", "ANTHROPOLOGY"] },
+             { name: "PRIYANSH SHRIVASTAVA", rollNumber: "Y24120298", subjects: ["PSYCHOLOGY", "ENGLISH", "ANTHROPOLOGY"] },
+             { name: "SHREYA MISHRA", rollNumber: "Y24120299", subjects: ["PSYCHOLOGY", "ENGLISH", "ANTHROPOLOGY"] },
+             { name: "BHOOMI KANNOJIYA", rollNumber: "Y24120300", subjects: ["PSYCHOLOGY", "ENGLISH", "GEOGRAPHY"] },
+             { name: "YOGITA KORI", rollNumber: "Y24120301", subjects: ["PSYCHOLOGY", "ENGLISH", "GEOGRAPHY"] },
+             { name: "ANAND PRAJAPATI", rollNumber: "Y24120302", subjects: ["PSYCHOLOGY", "ENGLISH", "MUSIC"] },
+             { name: "JESSICA KUJUR", rollNumber: "Y24120303", subjects: ["PSYCHOLOGY", "ENGLISH", "MUSIC"] },
+             { name: "KAYA SHRIVASTAV", rollNumber: "Y24120304", subjects: ["PSYCHOLOGY", "ENGLISH", "MUSIC"] },
+             { name: "AJAY KUMAR", rollNumber: "Y24120305", subjects: ["PSYCHOLOGY", "ENGLISH", "PHILOSOPHY"] },
+             { name: "AMIT TIWARY", rollNumber: "Y24120306", subjects: ["PSYCHOLOGY", "ENGLISH", "PHILOSOPHY"] },
+             { name: "ARPIT NAYAK", rollNumber: "Y24120307", subjects: ["PSYCHOLOGY", "ENGLISH", "PHILOSOPHY"] },
+             { name: "DEV SINGH LODHI", rollNumber: "Y24120308", subjects: ["PSYCHOLOGY", "ENGLISH", "PHILOSOPHY"] },
+             { name: "PRIYANSHI PATHAK", rollNumber: "Y24120309", subjects: ["PSYCHOLOGY", "ENGLISH", "PHILOSOPHY"] },
+             { name: "RISHIKA SHARMA", rollNumber: "Y24120310", subjects: ["PSYCHOLOGY", "ENGLISH", "PHILOSOPHY"] },
+             { name: "SAKSHI NEMA", rollNumber: "Y24120311", subjects: ["PSYCHOLOGY", "ENGLISH", "PHILOSOPHY"] },
+             { name: "ADIT PAWAR", rollNumber: "Y24120312", subjects: ["PSYCHOLOGY", "ENGLISH", "POLITICAL SCIENCE"] },
+             { name: "ANJALI YADAV", rollNumber: "Y24120313", subjects: ["PSYCHOLOGY", "ENGLISH", "POLITICAL SCIENCE"] },
+             { name: "ARYAN KARNODIYA", rollNumber: "Y24120314", subjects: ["PSYCHOLOGY", "ENGLISH", "POLITICAL SCIENCE"] },
+             { name: "AYUSHI RAJAK", rollNumber: "Y24120315", subjects: ["PSYCHOLOGY", "ENGLISH", "POLITICAL SCIENCE"] },
+             { name: "CHETAN GARHEWAL", rollNumber: "Y24120316", subjects: ["PSYCHOLOGY", "ENGLISH", "POLITICAL SCIENCE"] },
+             { name: "DISHA MOURYA", rollNumber: "Y24120317", subjects: ["PSYCHOLOGY", "ENGLISH", "POLITICAL SCIENCE"] },
+             { name: "KRIPAL SINGH ROHITAS", rollNumber: "Y24120318", subjects: ["PSYCHOLOGY", "ENGLISH", "POLITICAL SCIENCE"] },
+             { name: "RICHA TIWARI", rollNumber: "Y24120319", subjects: ["PSYCHOLOGY", "ENGLISH", "POLITICAL SCIENCE"] },
+             { name: "SANDEEP KUMAR PATEL", rollNumber: "Y24120320", subjects: ["PSYCHOLOGY", "ENGLISH", "POLITICAL SCIENCE"] },
+             { name: "SHRASTHI GARG", rollNumber: "Y24120321", subjects: ["PSYCHOLOGY", "ENGLISH", "POLITICAL SCIENCE"] },
+             { name: "SIDDHARTH YADAV", rollNumber: "Y24120322", subjects: ["PSYCHOLOGY", "ENGLISH", "POLITICAL SCIENCE"] },
+             { name: "SURYANSHU MARAVI", rollNumber: "Y24120323", subjects: ["PSYCHOLOGY", "ENGLISH", "POLITICAL SCIENCE"] },
+             { name: "VANSHIKA GUPTA", rollNumber: "Y24120324", subjects: ["PSYCHOLOGY", "ENGLISH", "POLITICAL SCIENCE"] },
+             { name: "KRISHNA RAIKWAR", rollNumber: "Y24120325", subjects: ["PSYCHOLOGY", "HISTORY", "ANTHROPOLOGY"] },
+             { name: "RAJ ARYAN JAIN", rollNumber: "Y24120326", subjects: ["PSYCHOLOGY", "HISTORY", "GEOGRAPHY"] },
+             { name: "RAMBHA KUMARI", rollNumber: "Y24120327", subjects: ["PSYCHOLOGY", "HISTORY", "GEOGRAPHY"] },
+             { name: "DEEPAK PANDRE", rollNumber: "Y24120328", subjects: ["PSYCHOLOGY", "HISTORY", "HINDI"] },
+             { name: "PREETI DANGI", rollNumber: "Y24120329", subjects: ["PSYCHOLOGY", "HISTORY", "HINDI"] },
+             { name: "DEEPAK DANGI", rollNumber: "Y24120330", subjects: ["PSYCHOLOGY", "HISTORY", "PHILOSOPHY"] },
+             { name: "SHIVAM KUMAR JAYSWAL", rollNumber: "Y24120331", subjects: ["PSYCHOLOGY", "HISTORY", "POLITICAL SCIENCE"] },
+             { name: "YOGESH DWIVEDI", rollNumber: "Y24120332", subjects: ["PSYCHOLOGY", "HISTORY", "POLITICAL SCIENCE"] },
+             { name: "AYUSHI SURYAVANSHI", rollNumber: "Y24120333", subjects: ["PSYCHOLOGY", "LINGUISTICS", "ANTHROPOLOGY"] },
+             { name: "KHUSHI AHIRWAR", rollNumber: "Y24120334", subjects: ["PSYCHOLOGY", "LINGUISTICS", "ANTHROPOLOGY"] },
+             { name: "BHUMI SAHU", rollNumber: "Y24120335", subjects: ["PSYCHOLOGY", "LINGUISTICS", "PHILOSOPHY"] },
+             { name: "SANSKRITI JAIN", rollNumber: "Y24120336", subjects: ["PSYCHOLOGY", "LINGUISTICS", "YOGIC SCIENCE"] },
+             { name: "SHUBHAM AHIRWAR", rollNumber: "Y24120337", subjects: ["PSYCHOLOGY", "LINGUISTICS", "ANTHROPOLOGY"] },
+             { name: "SOURABH LODHI", rollNumber: "Y24120338", subjects: ["PSYCHOLOGY", "MATHS", "YOGIC SCIENCE"] },
+             { name: "ASHISH KUMAR", rollNumber: "Y24120339", subjects: ["PSYCHOLOGY", "STATISTICS", "ANTHROPOLOGY"] },
+             { name: "TEJ BAHADUR", rollNumber: "Y24120340", subjects: ["PSYCHOLOGY", "STATISTICS", "YOGA"] },
+             { name: "AASTHA SEN", rollNumber: "Y24120341", subjects: ["SANSKRIT", "ECONOMICS", "PHILOSOPHY"] },
+             { name: "JAYDEEP YADAV", rollNumber: "Y24120342", subjects: ["SANSKRIT", "ECONOMICS", "PHILOSOPHY"] },
+             { name: "ANURADHA RICHHARIYA", rollNumber: "Y24120343", subjects: ["SANSKRIT", "EDUCATION", "MUSIC"] },
+             { name: "ANIL KUMAR PRAJAPATI", rollNumber: "Y24120344", subjects: ["SANSKRIT", "EDUCATION", "PHILOSOPHY"] },
+             { name: "BHARTI SEN", rollNumber: "Y24120345", subjects: ["SANSKRIT", "EDUCATION", "PHILOSOPHY"] },
+             { name: "KALP GANGELE", rollNumber: "Y24120346", subjects: ["SANSKRIT", "EDUCATION", "PHILOSOPHY"] },
+             { name: "NEHA LODHI", rollNumber: "Y24120347", subjects: ["SANSKRIT", "EDUCATION", "PHILOSOPHY"] },
+             { name: "PRINCE KUMAR", rollNumber: "Y24120348", subjects: ["SANSKRIT", "EDUCATION", "PHILOSOPHY"] },
+             { name: "SITA LODHI", rollNumber: "Y24120349", subjects: ["SANSKRIT", "EDUCATION", "PHILOSOPHY"] },
+             { name: "KARUNA PAHADE", rollNumber: "Y24120350", subjects: ["SANSKRIT", "HISTORY", "GEOGRAPHY"] },
+             { name: "MUSKAN KORI", rollNumber: "Y24120351", subjects: ["SANSKRIT", "HISTORY", "GEOGRAPHY"] },
+             { name: "ANISHA PRAJAPATI", rollNumber: "Y24120352", subjects: ["SANSKRIT", "HISTORY", "POLITICAL SCIENCE"] },
+             { name: "RANU DUBEY", rollNumber: "Y24120353", subjects: ["SANSKRIT", "HISTORY", "POLITICAL SCIENCE"] },
+             { name: "SHUBHAM YADAV", rollNumber: "Y24120354", subjects: ["SANSKRIT", "HISTORY", "POLITICAL SCIENCE"] },
+             { name: "KULDEEP YADAV", rollNumber: "Y24120355", subjects: ["SOCIOLOGY", "ECONOMICS", "ANTHROPOLOGY"] },
+             { name: "NEETESH DANGI", rollNumber: "Y24120356", subjects: ["SOCIOLOGY", "ECONOMICS", "ANTHROPOLOGY"] },
+             { name: "HIMANCHALA KHATIK", rollNumber: "Y24120357", subjects: ["SOCIOLOGY", "ECONOMICS", "GEOGRAPHY"] },
+             { name: "KSHMA", rollNumber: "Y24120358", subjects: ["SOCIOLOGY", "ECONOMICS", "GEOGRAPHY"] },
+             { name: "MOHIT SINGH", rollNumber: "Y24120359", subjects: ["SOCIOLOGY", "ECONOMICS", "GEOGRAPHY"] },
+             { name: "NEHA ARMO", rollNumber: "Y24120360", subjects: ["SOCIOLOGY", "ECONOMICS", "GEOGRAPHY"] },
+             { name: "PRATIKSHA AHIRWAR", rollNumber: "Y24120361", subjects: ["SOCIOLOGY", "ECONOMICS", "GEOGRAPHY"] },
+             { name: "PRIYANSHU RAJ DUBEY", rollNumber: "Y24120362", subjects: ["SOCIOLOGY", "ECONOMICS", "GEOGRAPHY"] },
+             { name: "PUNITA KUMARI", rollNumber: "Y24120363", subjects: ["SOCIOLOGY", "ECONOMICS", "GEOGRAPHY"] },
+             { name: "RATHAUR ANSHU BABLU", rollNumber: "Y24120364", subjects: ["SOCIOLOGY", "ECONOMICS", "GEOGRAPHY"] },
+             { name: "RIYA KURMI", rollNumber: "Y24120365", subjects: ["SOCIOLOGY", "ECONOMICS", "GEOGRAPHY"] },
+             { name: "SHARAD KUMAR VISHWAKA", rollNumber: "Y24120366", subjects: ["SOCIOLOGY", "ECONOMICS", "GEOGRAPHY"] },
+             { name: "ANJALI YADAV", rollNumber: "Y24120367", subjects: ["SOCIOLOGY", "ECONOMICS", "HINDI"] },
+             { name: "DIPIKA LODHI", rollNumber: "Y24120368", subjects: ["SOCIOLOGY", "ECONOMICS", "HINDI"] },
+             { name: "KUMARI SONAM", rollNumber: "Y24120369", subjects: ["SOCIOLOGY", "ECONOMICS", "HINDI"] },
+             { name: "PUNYAPRATAP SINGH PATE", rollNumber: "Y24120370", subjects: ["SOCIOLOGY", "ECONOMICS", "HINDI"] },
+             { name: "SANDEEP SINGH GOND", rollNumber: "Y24120371", subjects: ["SOCIOLOGY", "ECONOMICS", "HINDI"] },
+             { name: "SANJANA PRAJAPATI", rollNumber: "Y24120372", subjects: ["SOCIOLOGY", "ECONOMICS", "HINDI"] },
+             { name: "SHRIKANT KURMI", rollNumber: "Y24120373", subjects: ["SOCIOLOGY", "ECONOMICS", "HINDI"] },
+             { name: "SUMIT KUMAR SAHU", rollNumber: "Y24120374", subjects: ["SOCIOLOGY", "ECONOMICS", "HINDI"] },
+             { name: "ALOK KUMAR SAKET", rollNumber: "Y24120375", subjects: ["SOCIOLOGY", "ECONOMICS", "PHILOSOPHY"] },
+             { name: "ANANYA TIWARI", rollNumber: "Y24120376", subjects: ["SOCIOLOGY", "ECONOMICS", "PHILOSOPHY"] },
+             { name: "ATHARV MISHRA", rollNumber: "Y24120377", subjects: ["SOCIOLOGY", "ECONOMICS", "PHILOSOPHY"] },
+             { name: "JAVID KHAN", rollNumber: "Y24120378", subjects: ["SOCIOLOGY", "ECONOMICS", "PHILOSOPHY"] },
+             { name: "NARMTA VISWAKARMA", rollNumber: "Y24120379", subjects: ["SOCIOLOGY", "ECONOMICS", "PHILOSOPHY"] },
+             { name: "ROSHAN TIWARI", rollNumber: "Y24120380", subjects: ["SOCIOLOGY", "ECONOMICS", "PHILOSOPHY"] },
+             { name: "AASHI KURMI", rollNumber: "Y24120381", subjects: ["SOCIOLOGY", "ECONOMICS", "POLITICAL SCIENCE"] },
+             { name: "ALOK PANDEY", rollNumber: "Y24120382", subjects: ["SOCIOLOGY", "ECONOMICS", "POLITICAL SCIENCE"] },
+             { name: "ARTI LODHI", rollNumber: "Y24120383", subjects: ["SOCIOLOGY", "ECONOMICS", "POLITICAL SCIENCE"] },
+             { name: "ARUN AHIRWAR", rollNumber: "Y24120384", subjects: ["SOCIOLOGY", "ECONOMICS", "POLITICAL SCIENCE"] },
+             { name: "ATUL PRATAP SINGH", rollNumber: "Y24120385", subjects: ["SOCIOLOGY", "ECONOMICS", "POLITICAL SCIENCE"] },
+             { name: "HARSHITA TIWARI", rollNumber: "Y24120386", subjects: ["SOCIOLOGY", "ECONOMICS", "POLITICAL SCIENCE"] },
+             { name: "HUMERA FARHAT", rollNumber: "Y24120387", subjects: ["SOCIOLOGY", "ECONOMICS", "POLITICAL SCIENCE"] },
+             { name: "KAJAL CHOUBEY", rollNumber: "Y24120388", subjects: ["SOCIOLOGY", "ECONOMICS", "POLITICAL SCIENCE"] },
+             { name: "PAWNI SIRWANI", rollNumber: "Y24120389", subjects: ["SOCIOLOGY", "ECONOMICS", "POLITICAL SCIENCE"] },
+             { name: "RONAK YADAV", rollNumber: "Y24120390", subjects: ["SOCIOLOGY", "ECONOMICS", "POLITICAL SCIENCE"] },
+             { name: "SHARAD SURYAVANSHI", rollNumber: "Y24120391", subjects: ["SOCIOLOGY", "ECONOMICS", "POLITICAL SCIENCE"] },
+             { name: "VINAYAK MISHRA", rollNumber: "Y24120392", subjects: ["SOCIOLOGY", "ECONOMICS", "POLITICAL SCIENCE"] },
+             { name: "NANCY JAIN", rollNumber: "Y24120393", subjects: ["SOCIOLOGY", "ECONOMICS", "ANTHROPOLOGY"] },
+             { name: "PRIYA DANGI", rollNumber: "Y24120394", subjects: ["SOCIOLOGY", "ECONOMICS", "POLITICAL SCIENCE"] },
+             { name: "ΜΕΕNAKSHI SEN", rollNumber: "Y24120395", subjects: ["SOCIOLOGY", "ANTHROPOLOGY", "EDUCATION"] },
+             { name: "POONAM LODHI", rollNumber: "Y24120396", subjects: ["SOCIOLOGY", "EDUCATION", "GEOGRAPHY"] },
+             { name: "RAHUL SINGH GOND", rollNumber: "Y24120397", subjects: ["SOCIOLOGY", "EDUCATION", "GEOGRAPHY"] },
+             { name: "SANT KUMARI LODHI", rollNumber: "Y24120398", subjects: ["SOCIOLOGY", "GEOGRAPHY", "EDUCATION"] },
+             { name: "SHIVA KUMAR", rollNumber: "Y24120399", subjects: ["SOCIOLOGY", "GEOGRAPHY", "EDUCATION"] },
+             { name: "ANUBHAV KOSHTI", rollNumber: "Y24120400", subjects: ["SOCIOLOGY", "HINDI", "EDUCATION"] },
+             { name: "DIPALI SINGH BAGRI", rollNumber: "Y24120401", subjects: ["SOCIOLOGY", "HINDI", "EDUCATION"] },
+             { name: "HIMANSHU RAIKWAR", rollNumber: "Y24120402", subjects: ["SOCIOLOGY", "EDUCATION", "HINDI"] },
+             { name: "JANVI RAJAK", rollNumber: "Y24120403", subjects: ["SOCIOLOGY", "EDUCATION", "HINDI"] },
+             { name: "KHUSHBU JATAV", rollNumber: "Y24120404", subjects: ["SOCIOLOGY", "EDUCATION", "HINDI"] },
+             { name: "SHIVALI CHAUBE", rollNumber: "Y24120405", subjects: ["SOCIOLOGY", "HINDI", "EDUCATION"] },
+             { name: "SHIVAM GADARI", rollNumber: "Y24120406", subjects: ["SOCIOLOGY", "EDUCATION", "HINDI"] },
+             { name: "SHUVI DANGI", rollNumber: "Y24120407", subjects: ["SOCIOLOGY", "EDUCATION", "HINDI"] },
+             { name: "TANISHA VALMIKI", rollNumber: "Y24120408", subjects: ["SOCIOLOGY", "EDUCATION", "HINDI"] },
+             { name: "VIVEK LODHI", rollNumber: "Y24120409", subjects: ["SOCIOLOGY", "EDUCATION", "HINDI"] },
+             { name: "RANU RAJPUT", rollNumber: "Y24120410", subjects: ["SOCIOLOGY", "EDUCATION", "MUSIC"] },
+             { name: "VIKRAM PATEL", rollNumber: "Y24120411", subjects: ["SOCIOLOGY", "EDUCATION", "MUSIC"] },
+             { name: "YASHU MEHRA", rollNumber: "Y24120412", subjects: ["SOCIOLOGY", "MUSIC", "EDUCATION"] },
+             { name: "ABHIRAJ SINGH DANGI", rollNumber: "Y24120413", subjects: ["SOCIOLOGY", "PHILOSOPHY", "EDUCATION"] },
+             { name: "ANUSHKA RAJAK", rollNumber: "Y24120414", subjects: ["SOCIOLOGY", "EDUCATION", "PHILOSOPHY"] },
+             { name: "BHOOMI USRETE", rollNumber: "Y24120415", subjects: ["SOCIOLOGY", "PHILOSOPHY", "EDUCATION"] },
+             { name: "HEMANT TIWARI", rollNumber: "Y24120416", subjects: ["SOCIOLOGY", "PHILOSOPHY", "EDUCATION"] },
+             { name: "JIGYASHA PATEL", rollNumber: "Y24120417", subjects: ["SOCIOLOGY", "PHILOSOPHY", "EDUCATION"] },
+             { name: "LAXMI AHIRWAR", rollNumber: "Y24120418", subjects: ["SOCIOLOGY", "EDUCATION", "PHILOSOPHY"] },
+             { name: "MADHU PATEL", rollNumber: "Y24120419", subjects: ["SOCIOLOGY", "PHILOSOPHY", "EDUCATION"] },
+             { name: "VAISHNAVI DANGI", rollNumber: "Y24120420", subjects: ["SOCIOLOGY", "EDUCATION", "PHILOSOPHY"] },
+             { name: "VIJAY DANGI", rollNumber: "Y24120421", subjects: ["SOCIOLOGY", "EDUCATION", "PHILOSOPHY"] },
+             { name: "MADHURI VERMA", rollNumber: "Y24120422", subjects: ["SOCIOLOGY", "POLITICAL SCIENCE", "EDUCATION"] },
+             { name: "SOURABH PRAJAPATI", rollNumber: "Y24120423", subjects: ["SOCIOLOGY", "EDUCATION", "POLITICAL SCIENCE"] },
+             { name: "SUBHI SEN", rollNumber: "Y24120424", subjects: ["SOCIOLOGY", "POLITICAL SCIENCE", "EDUCATION"] },
+             { name: "KHUSHI PANDEY", rollNumber: "Y24120425", subjects: ["SOCIOLOGY", "EDUCATION", "YOGA"] },
+             { name: "AKHIL SINGH BAGHEL", rollNumber: "Y24120426", subjects: ["SOCIOLOGY", "ENGLISH", "GEOGRAPHY"] },
+             { name: "ASTHA SOLANKI", rollNumber: "Y24120427", subjects: ["SOCIOLOGY", "ENGLISH", "GEOGRAPHY"] },
+             { name: "AYUSH SINGH BHADORIYA", rollNumber: "Y24120428", subjects: ["SOCIOLOGY", "GEOGRAPHY", "ENGLISH"] },
+             { name: "PRIYANSHI DANGI", rollNumber: "Y24120429", subjects: ["SOCIOLOGY", "GEOGRAPHY", "ENGLISH"] },
+             { name: "ANUSHKA DUBEY", rollNumber: "Y24120430", subjects: ["SOCIOLOGY", "MUSIC", "ENGLISH"] },
+             { name: "SOMYA SEN", rollNumber: "Y24120431", subjects: ["SOCIOLOGY", "ENGLISH", "MUSIC"] },
+             { name: "PALAK SONI", rollNumber: "Y24120432", subjects: ["SOCIOLOGY", "ENGLISH", "PHILOSOPHY"] },
+             { name: "ANJALI THAKUR", rollNumber: "Y24120433", subjects: ["SOCIOLOGY", "ENGLISH", "POLITICAL SCIENCE"] },
+             { name: "ASHUTOSH TRIPATHI", rollNumber: "Y24120434", subjects: ["SOCIOLOGY", "POLITICAL SCIENCE", "ENGLISH"] },
+             { name: "MAHAK AHIRWAR", rollNumber: "Y24120435", subjects: ["SOCIOLOGY", "ENGLISH", "POLITICAL SCIENCE"] },
+             { name: "MAHENDRA SINGH LODHI", rollNumber: "Y24120436", subjects: ["SOCIOLOGY", "POLITICAL SCIENCE", "ENGLISH"] },
+             { name: "NANDKISHOR RAJAK", rollNumber: "Y24120437", subjects: ["SOCIOLOGY", "ENGLISH", "POLITICAL SCIENCE"] },
+             { name: "PRACHI PUROHIT", rollNumber: "Y24120438", subjects: ["SOCIOLOGY", "ENGLISH", "POLITICAL SCIENCE"] },
+             { name: "PRANJAL GOUTAM", rollNumber: "Y24120439", subjects: ["SOCIOLOGY", "ENGLISH", "POLITICAL SCIENCE"] },
+             { name: "PRATISHTHA JAIN", rollNumber: "Y24120440", subjects: ["SOCIOLOGY", "POLITICAL SCIENCE", "ENGLISH"] },
+             { name: "PRIYANSHU MINJ", rollNumber: "Y24120441", subjects: ["SOCIOLOGY", "ENGLISH", "POLITICAL SCIENCE"] },
+             { name: "SHIVANI PARIHAR", rollNumber: "Y24120442", subjects: ["SOCIOLOGY", "POLITICAL SCIENCE", "ENGLISH"] },
+             { name: "SHRIGOPAL SONI", rollNumber: "Y24120443", subjects: ["SOCIOLOGY", "ENGLISH", "POLITICAL SCIENCE"] },
+             { name: "SHRIKANT DANGI", rollNumber: "Y24120444", subjects: ["SOCIOLOGY", "ENGLISH", "POLITICAL SCIENCE"] },
+             { name: "SHRIKRISHNA JAISWAL", rollNumber: "Y24120445", subjects: ["SOCIOLOGY", "ENGLISH", "POLITICAL SCIENCE"] },
+             { name: "SIDDHARTH PYASI", rollNumber: "Y24120446", subjects: ["SOCIOLOGY", "ENGLISH", "POLITICAL SCIENCE"] },
+             { name: "VEDANT SINGH RAJPOOT", rollNumber: "Y24120447", subjects: ["SOCIOLOGY", "ENGLISH", "POLITICAL SCIENCE"] },
+             { name: "APRAJITA PATHAK", rollNumber: "Y24120621", subjects: ["SOCIOLOGY", "ENGLISH", "ANTHROPOLOGY"] },
+             { name: "HARSH YADAV", rollNumber: "Y24120449", subjects: ["SOCIOLOGY", "HISTORY", "ANTHROPOLOGY"] },
+             { name: "AARADHYA TIWARI", rollNumber: "Y24120450", subjects: ["SOCIOLOGY", "HISTORY", "HINDI"] },
+             { name: "ANJALI", rollNumber: "Y24120451", subjects: ["SOCIOLOGY", "HISTORY", "GEOGRAPHY"] },
+             { name: "BIPENDRA GHOSI", rollNumber: "Y24120452", subjects: ["SOCIOLOGY", "HISTORY", "GEOGRAPHY"] },
+             { name: "DAMINEE MERAVI", rollNumber: "Y24120453", subjects: ["SOCIOLOGY", "HISTORY", "GEOGRAPHY"] },
+             { name: "EKLAVYA KORI", rollNumber: "Y24120454", subjects: ["SOCIOLOGY", "HISTORY", "GEOGRAPHY"] },
+             { name: "HARIOM MASKOLE", rollNumber: "Y24120455", subjects: ["SOCIOLOGY", "HISTORY", "GEOGRAPHY"] },
+             { name: "KAMLESH AHIRWAR", rollNumber: "Y24120456", subjects: ["SOCIOLOGY", "HISTORY", "GEOGRAPHY"] },
+             { name: "MAHENDRA KUMAR PRAJA", rollNumber: "Y24120457", subjects: ["SOCIOLOGY", "HISTORY", "GEOGRAPHY"] },
+             { name: "ΜΑΝΟMYE MANDELA", rollNumber: "Y24120458", subjects: ["SOCIOLOGY", "HISTORY", "GEOGRAPHY"] },
+             { name: "MUSKAN PATEL", rollNumber: "Y24120459", subjects: ["SOCIOLOGY", "HISTORY", "GEOGRAPHY"] },
+             { name: "NAINSI YADAV", rollNumber: "Y24120460", subjects: ["SOCIOLOGY", "HISTORY", "GEOGRAPHY"] },
+             { name: "NAVYA MISHRA", rollNumber: "Y24120461", subjects: ["SOCIOLOGY", "HISTORY", "GEOGRAPHY"] },
+             { name: "RAJUL JAIN", rollNumber: "Y24120462", subjects: ["SOCIOLOGY", "HISTORY", "GEOGRAPHY"] },
+             { name: "RAVI PRAJAPATI", rollNumber: "Y24120463", subjects: ["SOCIOLOGY", "HISTORY", "GEOGRAPHY"] },
+             { name: "SANYA TRISOLIYA", rollNumber: "Y24120464", subjects: ["SOCIOLOGY", "HISTORY", "GEOGRAPHY"] },
+             { name: "SARVESH KURMI", rollNumber: "Y24120465", subjects: ["SOCIOLOGY", "HISTORY", "GEOGRAPHY"] },
+             { name: "VANDANA BOUDDH", rollNumber: "Y24120466", subjects: ["SOCIOLOGY", "HISTORY", "GEOGRAPHY"] },
+             { name: "ALOK DEV PANDEY", rollNumber: "Y24120467", subjects: ["SOCIOLOGY", "HISTORY", "HINDI"] },
+             { name: "AMIT AHIRWAR", rollNumber: "Y24120468", subjects: ["SOCIOLOGY", "HISTORY", "HINDI"] },
+             { name: "ARCHNA SINGH ADIWASI", rollNumber: "Y24120469", subjects: ["SOCIOLOGY", "HISTORY", "HINDI"] },
+             { name: "ASHISH LUHAR", rollNumber: "Y24120470", subjects: ["SOCIOLOGY", "HISTORY", "HINDI"] },
+             { name: "BHARAT SONI", rollNumber: "Y24120471", subjects: ["SOCIOLOGY", "HISTORY", "HINDI"] },
+             { name: "CHANCHAL SURYAVANSHI", rollNumber: "Y24120472", subjects: ["SOCIOLOGY", "HISTORY", "HINDI"] },
+             { name: "DEEPAK LODHI", rollNumber: "Y24120473", subjects: ["SOCIOLOGY", "HISTORY", "HINDI"] },
+             { name: "DEEPANSHI THAKUR", rollNumber: "Y24120474", subjects: ["SOCIOLOGY", "HISTORY", "HINDI"] },
+             { name: "DEEPTI PRAJAPATI", rollNumber: "Y24120475", subjects: ["SOCIOLOGY", "HISTORY", "HINDI"] },
+             { name: "DURGA", rollNumber: "Y24120476", subjects: ["SOCIOLOGY", "HISTORY", "HINDI"] },
+             { name: "NISHA AHIRWAR", rollNumber: "Y24120477", subjects: ["SOCIOLOGY", "HISTORY", "HINDI"] },
+             { name: "PRATIBHA BHALAVI", rollNumber: "Y24120478", subjects: ["SOCIOLOGY", "HISTORY", "HINDI"] },
+             { name: "PRATIKSHA KACHHI", rollNumber: "Y24120479", subjects: ["SOCIOLOGY", "HISTORY", "HINDI"] },
+             { name: "RAM RATI BAI AHIRWAR", rollNumber: "Y24120480", subjects: ["SOCIOLOGY", "HISTORY", "HINDI"] },
+             { name: "SANJANA", rollNumber: "Y24120481", subjects: ["SOCIOLOGY", "HISTORY", "HINDI"] },
+             { name: "SHIVANI RAJGIR", rollNumber: "Y24120482", subjects: ["SOCIOLOGY", "HISTORY", "HINDI"] },
+             { name: "SOURABH LODHI", rollNumber: "Y24120483", subjects: ["SOCIOLOGY", "HISTORY", "HINDI"] },
+             { name: "YASHODA RAI", rollNumber: "Y24120484", subjects: ["SOCIOLOGY", "HISTORY", "HINDI"] },
+             { name: "YOGENDRA PRATAP SINGH", rollNumber: "Y24120485", subjects: ["SOCIOLOGY", "HISTORY", "HINDI"] },
+             { name: "ANURAG GARG", rollNumber: "Y24120486", subjects: ["SOCIOLOGY", "HISTORY", "PHILOSOPHY"] },
+             { name: "ABHIRAJ THAKUR", rollNumber: "Y24120487", subjects: ["SOCIOLOGY", "HISTORY", "POLITICAL SCIENCE"] },
+             { name: "ADITYA KUMAR", rollNumber: "Y24120488", subjects: ["SOCIOLOGY", "HISTORY", "POLITICAL SCIENCE"] },
+             { name: "ADITYA SAINI", rollNumber: "Y24120489", subjects: ["SOCIOLOGY", "HISTORY", "POLITICAL SCIENCE"] },
+             { name: "AKSHI RAIKWAR", rollNumber: "Y24120490", subjects: ["SOCIOLOGY", "HISTORY", "POLITICAL SCIENCE"] },
+             { name: "AMIT RAJA DANGI", rollNumber: "Y24120491", subjects: ["SOCIOLOGY", "HISTORY", "POLITICAL SCIENCE"] },
+             { name: "AMIT UIKEY", rollNumber: "Y24120492", subjects: ["SOCIOLOGY", "HISTORY", "POLITICAL SCIENCE"] },
+             { name: "ANJU YADAV", rollNumber: "Y24120493", subjects: ["SOCIOLOGY", "HISTORY", "POLITICAL SCIENCE"] },
+             { name: "ΑΝΟKHI SAINI", rollNumber: "Y24120494", subjects: ["SOCIOLOGY", "HISTORY", "POLITICAL SCIENCE"] },
+             { name: "ANURAG YADAV", rollNumber: "Y24120495", subjects: ["SOCIOLOGY", "HISTORY", "POLITICAL SCIENCE"] },
+             { name: "AYUSHI RAJA", rollNumber: "Y24120496", subjects: ["SOCIOLOGY", "HISTORY", "POLITICAL SCIENCE"] },
+             { name: "DEEPIKA KHARE", rollNumber: "Y24120497", subjects: ["SOCIOLOGY", "HISTORY", "POLITICAL SCIENCE"] },
+             { name: "HARSHIT KUMAR", rollNumber: "Y24120498", subjects: ["SOCIOLOGY", "HISTORY", "POLITICAL SCIENCE"] },
+             { name: "KRISHN KUMAR", rollNumber: "Y24120499", subjects: ["SOCIOLOGY", "HISTORY", "POLITICAL SCIENCE"] },
+             { name: "MAHAK BHARBHUNJA", rollNumber: "Y24120500", subjects: ["SOCIOLOGY", "HISTORY", "POLITICAL SCIENCE"] },
+             { name: "ΜΑΚhan SAHU", rollNumber: "Y24120501", subjects: ["SOCIOLOGY", "HISTORY", "POLITICAL SCIENCE"] },
+             { name: "NANCY YADAV", rollNumber: "Y24120502", subjects: ["SOCIOLOGY", "HISTORY", "POLITICAL SCIENCE"] },
+             { name: "PIYUSH PARTE", rollNumber: "Y24120503", subjects: ["SOCIOLOGY", "POLITICAL SCIENCE", "HISTORY"] },
+             { name: "PRINCE YADAV", rollNumber: "Y24120504", subjects: ["SOCIOLOGY", "HISTORY", "POLITICAL SCIENCE"] },
+             { name: "PRINCY YADAV", rollNumber: "Y24120505", subjects: ["SOCIOLOGY", "POLITICAL SCIENCE", "HISTORY"] },
+             { name: "RADHIKA YADAV", rollNumber: "Y24120506", subjects: ["SOCIOLOGY", "POLITICAL SCIENCE", "HISTORY"] },
+             { name: "RAHUL PRAJAPATI", rollNumber: "Y24120507", subjects: ["SOCIOLOGY", "POLITICAL SCIENCE", "HISTORY"] },
+             { name: "RITIKA JAIN", rollNumber: "Y24120508", subjects: ["SOCIOLOGY", "HISTORY", "POLITICAL SCIENCE"] },
+             { name: "ROSHNI LODHI", rollNumber: "Y24120509", subjects: ["SOCIOLOGY", "HISTORY", "POLITICAL SCIENCE"] },
+             { name: "SANSKAR LODHI", rollNumber: "Y24120510", subjects: ["SOCIOLOGY", "HISTORY", "POLITICAL SCIENCE"] },
+             { name: "SAPANA CHOUDHARI", rollNumber: "Y24120511", subjects: ["SOCIOLOGY", "HISTORY", "POLITICAL SCIENCE"] },
+             { name: "SATYAM KORI", rollNumber: "Y24120512", subjects: ["SOCIOLOGY", "HISTORY", "POLITICAL SCIENCE"] },
+             { name: "SHALINI YADAV", rollNumber: "Y24120513", subjects: ["SOCIOLOGY", "POLITICAL SCIENCE", "HISTORY"] },
+             { name: "SHASHWAT MISHRA", rollNumber: "Y24120514", subjects: ["SOCIOLOGY", "POLITICAL SCIENCE", "HISTORY"] },
+             { name: "SHEKHAR AHIRWAR", rollNumber: "Y24120515", subjects: ["SOCIOLOGY", "POLITICAL SCIENCE", "HISTORY"] },
+             { name: "SHIKHA YADAV", rollNumber: "Y24120516", subjects: ["SOCIOLOGY", "HISTORY", "POLITICAL SCIENCE"] },
+             { name: "SHIVANI YADAV", rollNumber: "Y24120517", subjects: ["SOCIOLOGY", "POLITICAL SCIENCE", "HISTORY"] },
+             { name: "SHUBHAM KUMAR", rollNumber: "Y24120518", subjects: ["SOCIOLOGY", "POLITICAL SCIENCE", "HISTORY"] },
+             { name: "SNEHA YADAV", rollNumber: "Y24120519", subjects: ["SOCIOLOGY", "HISTORY", "POLITICAL SCIENCE"] },
+             { name: "SONIKA YADAV", rollNumber: "Y24120520", subjects: ["SOCIOLOGY", "POLITICAL SCIENCE", "HISTORY"] },
+             { name: "SOURABH CHOURASIYA", rollNumber: "Y24120521", subjects: ["SOCIOLOGY", "POLITICAL SCIENCE", "HISTORY"] },
+             { name: "VAISHNAVI SABHLOK", rollNumber: "Y24120522", subjects: ["SOCIOLOGY", "HISTORY", "POLITICAL SCIENCE"] },
+             { name: "VANSHIKA KAUSHIK", rollNumber: "Y24120523", subjects: ["SOCIOLOGY", "HISTORY", "POLITICAL SCIENCE"] },
+             { name: "VIPIN PAL", rollNumber: "Y24120524", subjects: ["SOCIOLOGY", "HISTORY", "POLITICAL SCIENCE"] },
+             { name: "YASH SEN", rollNumber: "Y24120525", subjects: ["SOCIOLOGY", "HISTORY", "POLITICAL SCIENCE"] },
+             { name: "RISHITA YADAV", rollNumber: "Y24120526", subjects: ["SOCIOLOGY", "LINGUISTICS", "ANTHROPOLOGY"] },
+             { name: "ΑΝΑMIKA PRAJAPΑΤΙ", rollNumber: "Y24120527", subjects: ["SOCIOLOGY", "LINGUISTICS", "GEOGRAPHY"] },
+             { name: "NAVEENRAJ LODHI", rollNumber: "Y24120528", subjects: ["SOCIOLOGY", "GEOGRAPHY", "LINGUISTICS"] },
+             { name: "RADHIKA KACHHI", rollNumber: "Y24120529", subjects: ["SOCIOLOGY", "LINGUISTICS", "POLITICAL SCIENCE"] },
+             { name: "SNEHA YADAV", rollNumber: "Y24120530", subjects: ["SOCIOLOGY", "POLITICAL SCIENCE", "LINGUISTICS"] },
+             { name: "VIKASH RATHORE", rollNumber: "Y24120531", subjects: ["SOCIOLOGY", "LINGUISTICS", "GEOGRAPHY"] },
+             { name: "MOHIT RATHORE", rollNumber: "Y24120532", subjects: ["SOCIOLOGY", "HINDI", "MATHS"] },
+             { name: "ANURAG CHOUBEY", rollNumber: "Y24120533", subjects: ["SOCIOLOGY", "MATHS", "POLITICAL SCIENCE"] },
+             { name: "SHIVAM KUMAR", rollNumber: "Y24120534", subjects: ["SOCIOLOGY", "STATISTICS", "GEOGRAPHY"] },
+             { name: "DAMINI SAHU", rollNumber: "Y24120535", subjects: ["THEATRE", "HINDI", "ECONOMICS"] },
+             { name: "SHOURYA JAIN", rollNumber: "Y24120536", subjects: ["THEATRE", "ECONOMICS", "POLITICAL SCIENCE"] },
+             { name: "BHARAT RAJAK", rollNumber: "Y24120537", subjects: ["THEATRE", "EDUCATION", "MUSIC"] },
+             { name: "OMPRAKASH SEN", rollNumber: "Y24120538", subjects: ["THEATRE", "EDUCATION", "MUSIC"] },
+             { name: "SIDHANT CHOURASIYA", rollNumber: "Y24120539", subjects: ["THEATRE", "EDUCATION", "MUSIC"] },
+             { name: "TARUN HARIYA", rollNumber: "Y24120540", subjects: ["THEATRE", "MUSIC", "EDUCATION"] },
+             { name: "GAURAV DANGI", rollNumber: "Y24120541", subjects: ["THEATRE", "EDUCATION", "PHILOSOPHY"] },
+             { name: "KAMLESH RAIKWAR", rollNumber: "Y24120542", subjects: ["THEATRE", "PHILOSOPHY", "EDUCATION"] },
+             { name: "RAHUL AHIRWAR", rollNumber: "Y24120543", subjects: ["THEATRE", "PHILOSOPHY", "EDUCATION"] },
+             { name: "SANJO VISHWAKARMA", rollNumber: "Y24120544", subjects: ["THEATRE", "PHILOSOPHY", "EDUCATION"] },
+             { name: "SHUVANK RAJAK", rollNumber: "Y24120545", subjects: ["THEATRE", "PHILOSOPHY", "EDUCATION"] },
+             { name: "JATIN SEHRAWAT", rollNumber: "Y24120546", subjects: ["THEATRE", "EDUCATION", "YOGIC SCIENCE"] },
+             { name: "NIHAL KAROSIA", rollNumber: "Y24120547", subjects: ["THEATRE", "ENGLISH", "ANTHROPOLOGY"] },
+             { name: "SOMIL KAROSIYA", rollNumber: "Y24120548", subjects: ["THEATRE", "ENGLISH", "ANTHROPOLOGY"] },
+             { name: "VINAY KUMAR YADAV", rollNumber: "Y24120549", subjects: ["THEATRE", "ENGLISH", "ANTHROPOLOGY"] },
+             { name: "SHRADDHA THAKUR", rollNumber: "Y24120550", subjects: ["THEATRE", "ENGLISH", "MUSIC"] },
+             { name: "MAHAK VISHWAKARMA", rollNumber: "Y24120551", subjects: ["THEATRE", "PHILOSOPHY", "ENGLISH"] },
+             { name: "SIDDHARTH PATEL", rollNumber: "Y24120552", subjects: ["THEATRE", "ENGLISH", "POLITICAL SCIENCE"] },
+             { name: "KHUSHI YADAV", rollNumber: "Y24120553", subjects: ["THEATRE", "LINGUISTICS", "ANTHROPOLOGY"] },
+             { name: "PRATHMESH AHIRWAR", rollNumber: "Y24120554", subjects: ["THEATRE", "LINGUISTICS", "ANTHROPOLOGY"] },
+             { name: "UDIT NAMDEV", rollNumber: "Y24120555", subjects: ["THEATRE", "LINGUISTICS", "ANTHROPOLOGY"] },
+             { name: "VAISHALI SEN", rollNumber: "Y24120556", subjects: ["THEATRE", "LINGUISTICS", "ANTHROPOLOGY"] },
+             { name: "ΑΝΙΚET ATHIYA", rollNumber: "Y24120557", subjects: ["THEATRE", "LINGUISTICS", "MUSIC"] },
+             { name: "MANISH SEN", rollNumber: "Y24120558", subjects: ["THEATRE", "LINGUISTICS", "MUSIC"] },
+             { name: "PUNEET SEN", rollNumber: "Y24120559", subjects: ["THEATRE", "LINGUISTICS", "MUSIC"] },
+             { name: "SITARAM SINGH LODHI", rollNumber: "Y24120560", subjects: ["THEATRE", "LINGUISTICS", "MUSIC"] },
+             { name: "UMESH PATEL", rollNumber: "Y24120561", subjects: ["THEATRE", "LINGUISTICS", "MUSIC"] },
+             { name: "YASH DUBEY", rollNumber: "Y24120562", subjects: ["THEATRE", "LINGUISTICS", "MUSIC"] },
+             { name: "ARCHANA BAGHEL", rollNumber: "Y24120563", subjects: ["THEATRE", "LINGUISTICS", "PHILOSOPHY"] },
+             { name: "DEEPESH RAJAK", rollNumber: "Y24120564", subjects: ["THEATRE", "LINGUISTICS", "PHILOSOPHY"] },
+             { name: "MOHAMMAD RAZA", rollNumber: "Y24120565", subjects: ["THEATRE", "LINGUISTICS", "PHILOSOPHY"] },
+             { name: "RISHI VISHWAKARMA", rollNumber: "Y24120566", subjects: ["THEATRE", "LINGUISTICS", "PHILOSOPHY"] },
+             { name: "RAM BUNDELA", rollNumber: "Y24120567", subjects: ["THEATRE", "MATHS", "HINDI"] },
+             { name: "AKSHA KHAN", rollNumber: "Y24120568", subjects: ["URDU", "ECONOMICS", "POLITICAL SCIENCE"] },
+             { name: "FALAK KHAN", rollNumber: "Y24120569", subjects: ["URDU", "EDUCATION", "PHILOSOPHY"] },
+             { name: "MANSI GUPTA", rollNumber: "Y241300570", subjects: ["URDU", "EDUCATION", "PHILOSOPHY"] },
+             { name: "SHEIKH OBESH RAZA", rollNumber: "Y24120571", subjects: ["URDU", "EDUCATION", "PHILOSOPHY"] },
+             { name: "ADITYA RAJPUT", rollNumber: "Y24130001", subjects: ["AIH", "ENGLISH", "HINDI"] },
+             { name: "ANAMIKA TIWARI", rollNumber: "Y24130002", subjects: ["AIH", "ENGLISH", "HINDI"] },
+             { name: "JIMI BANO", rollNumber: "Y24130003", subjects: ["AIH", "ENGLISH", "HINDI"] },
+             { name: "ROHIT DAGOUR", rollNumber: "Y24130004", subjects: ["AIH", "ENGLISH", "HINDI"] },
+             { name: "LOKENDRA SINGH", rollNumber: "Y24130005", subjects: ["AIH", "LINGUISTICS", "HINDI"] },
+             { name: "MADHAV SAHU", rollNumber: "Y24130006", subjects: ["AIH", "LINGUISTICS", "HINDI"] },
+             { name: "RAJ PATEL", rollNumber: "Y24130007", subjects: ["AIH", "LINGUISTICS", "HINDI"] },
+             { name: "SHALNI DANGI", rollNumber: "Y24130008", subjects: ["AIH", "LINGUISTICS", "HINDI"] },
+             { name: "SHOBHNA YADAV", rollNumber: "Y24130009", subjects: ["AIH", "LINGUISTICS", "HINDI"] },
+             { name: "ANJALI SONI", rollNumber: "Y24130010", subjects: ["CRIMINOLOGY", "ENGLISH", "HINDI"] },
+             { name: "NIGHA RAJA PARMAR", rollNumber: "Y24130011", subjects: ["CRIMINOLOGY", "ENGLISH", "HINDI"] },
+             { name: "PALLAVI KAWRE", rollNumber: "Y24130012", subjects: ["CRIMINOLOGY", "LINGUISTICS", "HINDI"] },
+             { name: "SANGEETA PATEL", rollNumber: "Y24130013", subjects: ["PHILOSOPHY", "LINGUISTICS", "SANSKRIT"] },
+             { name: "ASHISH RAJPUT", rollNumber: "Y24130014", subjects: ["PSYCHOLOGY", "ENGLISH", "HINDI"] },
+             { name: "KAJAL MEHRA", rollNumber: "Y24130015", subjects: ["PSYCHOLOGY", "ENGLISH", "HINDI"] },
+             { name: "NIKEETA VISHWAKARMA", rollNumber: "Y24130016", subjects: ["PSYCHOLOGY", "ENGLISH", "HINDI"] },
+             { name: "ABHILASHA PATEL", rollNumber: "Y24130017", subjects: ["PSYCHOLOGY", "LINGUISTICS", "HINDI"] },
+             { name: "AYUSHI SAHU", rollNumber: "Y24130018", subjects: ["SANSKRIT", "EDUCATION", "HINDI"] },
+             { name: "DURGESH CHAUDHRY", rollNumber: "Y24130019", subjects: ["SANSKRIT", "EDUCATION", "HINDI"] },
+             { name: "GAYTRI RAIKWAR", rollNumber: "Y24130020", subjects: ["SANSKRIT", "EDUCATION", "HINDI"] },
+             { name: "HARSH RAIKWAR", rollNumber: "Y24130021", subjects: ["SANSKRIT", "EDUCATION", "HINDI"] },
+             { name: "RAJNISH KUMAR VERMA", rollNumber: "Y24130022", subjects: ["SANSKRIT", "EDUCATION", "HINDI"] },
+             { name: "SIMMI RAWAT", rollNumber: "Y24130023", subjects: ["SANSKRIT", "EDUCATION", "HINDI"] },
+             { name: "SUNIL GOUR", rollNumber: "Y24130024", subjects: ["SANSKRIT", "EDUCATION", "HINDI"] },
+             { name: "RAKSHA SINGH", rollNumber: "Y24130025", subjects: ["SANSKRIT", "ENGLISH", "ANTHROPOLOGY"] },
+             { name: "RAMANUJ SINGH PARIHAR", rollNumber: "Y24130026", subjects: ["SANSKRIT", "ENGLISH", "GEOGRAPHY"] },
+             { name: "SAMYAK JAIN", rollNumber: "Y24130027", subjects: ["SANSKRIT", "ENGLISH", "MUSIC"] },
+             { name: "AYUSH SEN", rollNumber: "Y24130028", subjects: ["SANSKRIT", "ENGLISH", "PHILOSOPHY"] },
+             { name: "KANCHAN AHIRWAR", rollNumber: "Y24130029", subjects: ["SANSKRIT", "ENGLISH", "POLITICAL SCIENCE"] },
+             { name: "ARCHIT SINGH BHADOURIA", rollNumber: "Y24130030", subjects: ["SANSKRIT", "LINGUISTICS", "ANTHROPOLOGY"] },
+             { name: "MUKESH PRAJAPATI", rollNumber: "Y24130031", subjects: ["SANSKRIT", "LINGUISTICS", "ANTHROPOLOGY"] },
+             { name: "DOLLY JOGI", rollNumber: "Y24130032", subjects: ["SANSKRIT", "LINGUISTICS", "HINDI"] },
+             { name: "ILMA KHAN", rollNumber: "Y24130033", subjects: ["SANSKRIT", "LINGUISTICS", "HINDI"] },
+             { name: "LOKENDRA YADAV", rollNumber: "Y24130034", subjects: ["SANSKRIT", "LINGUISTICS", "HINDI"] },
+             { name: "MOHINI SAHU", rollNumber: "Y24130035", subjects: ["SANSKRIT", "LINGUISTICS", "HINDI"] },
+             { name: "SRISHTI DWIVEDI", rollNumber: "Y24130036", subjects: ["SANSKRIT", "LINGUISTICS", "HINDI"] },
+             { name: "OM AWASTHI", rollNumber: "Y24130037", subjects: ["SANSKRIT", "LINGUISTICS", "MUSIC"] },
+             { name: "HARSHIT TIWARI", rollNumber: "Y24130038", subjects: ["SANSKRIT", "LINGUISTICS", "PHILOSOPHY"] },
+             { name: "MALKHAN KUSHWAHA", rollNumber: "Y24130039", subjects: ["SANSKRIT", "LINGUISTICS", "PHILOSOPHY"] },
+             { name: "MOHANI PRAJAPATI", rollNumber: "Y24130040", subjects: ["SANSKRIT", "LINGUISTICS", "PHILOSOPHY"] },
+             { name: "PARV TIWARI", rollNumber: "Y24130041", subjects: ["SANSKRIT", "LINGUISTICS", "PHILOSOPHY"] },
+             { name: "ROHIT KUSHWAHA", rollNumber: "Y24130042", subjects: ["SANSKRIT", "LINGUISTICS", "PHILOSOPHY"] },
+             { name: "SHUVI JAIN", rollNumber: "Y24130043", subjects: ["SANSKRIT", "LINGUISTICS", "PHILOSOPHY"] },
+             { name: "POONAM RAJPOOT", rollNumber: "Y24130044", subjects: ["SANSKRIT", "LINGUISTICS", "POLITICAL SCIENCE"] },
+             { name: "SATYAM", rollNumber: "Y24130045", subjects: ["SANSKRIT", "STATISTICS", "HINDI"] },
+             { name: "RAJA SONI", rollNumber: "Y24130046", subjects: ["SOCIOLOGY", "ENGLISH", "HINDI"] },
+             { name: "ANSHIKA JAIN", rollNumber: "Y24130047", subjects: ["SOCIOLOGY", "LINGUISTICS", "HINDI"] },
+             { name: "CHANDAN RAIKWAR", rollNumber: "Y24130048", subjects: ["SOCIOLOGY", "LINGUISTICS", "HINDI"] },
+             { name: "PALAK JAT", rollNumber: "Y24130049", subjects: ["SOCIOLOGY", "LINGUISTICS", "HINDI"] },
+             { name: "SHILPA RAIKWAR", rollNumber: "Y24130050", subjects: ["SOCIOLOGY", "LINGUISTICS", "HINDI"] },
+             { name: "RIYA YADAV", rollNumber: "Y24130051", subjects: ["THEATRE", "LINGUISTICS", "HINDI"] },
+             { name: "SANIYA SEN", rollNumber: "Y24130052", subjects: ["THEATRE", "LINGUISTICS", "HINDI"] },
+             { name: "SATYAM DIXIT", rollNumber: "Y24130053", subjects: ["THEATRE", "LINGUISTICS", "HINDI"] },
+             { name: "VAISHNAVI DUBEY", rollNumber: "Y24130054", subjects: ["THEATRE", "LINGUISTICS", "HINDI"] },
+             { name: "VIVEK SEN", rollNumber: "Y24130055", subjects: ["THEATRE", "LINGUISTICS", "HINDI"] },
+             { name: "JEENAT BANO", rollNumber: "Y24130056", subjects: ["URDU", "ENGLISH", "GEOGRAPHY"] },
+             { name: "MUSHAIF KHAN", rollNumber: "Y24130057", subjects: ["URDU", "ENGLISH", "PHILOSOPHY"] },
+             { name: "SIMRAN BEE", rollNumber: "Y24120661", subjects: ["PSYCHOLOGY", "ECONOMICS", "ANTHROPOLOGY"] }
+        ];
+        
+        // NEW: Revamped "Vibe Check" questions in Hinglish
+        const funQuestions = [
+            "Bhai, ye banda/bandi group ka 'main character' hai kya? ✨",
+            "Inki Instagram stories dekhne layak hoti hain kya? 📸",
+            "Tapri pe zyada dikhte hain ya library mein? ☕",
+            "Inke paas har exam se pehle 'important questions' aa jaate hain kya? 😉",
+            "Ye 'last benchers' wali vibe dete hain ya front-row scholar wali? 🤓",
+            "Group study ke naam pe gossip party toh nahi karte ye? 😂",
+            "Inka attendance record NASA ke secrets se bhi zyada mysterious hai kya? 👻",
+            "Proxy lagwane mein expert hain kya ye? 👍"
+        ];
+        
+        // --- GAME STATE & DOM ELEMENTS ---
+        let remainingStudents = [];
+        let askedQuestions = new Set();
+        let questionCounter = 0;
+        let lastGuessedStudent = null;
+        let typeWriterTimeout;
+        let currentQuestion = {}; // NEW: To hold the current question object
+
+        const appElement = document.getElementById('app');
+        const questionTextElement = document.getElementById('question-text');
+        const userInputElement = document.getElementById('user-input');
+        const startButton = document.getElementById('start-button');
+        const yesButton = document.getElementById('yes-button');
+        const noButton = document.getElementById('no-button');
+        const submitButton = document.getElementById('submit-button');
+        const restartButton = document.getElementById('restart-button');
+        const studentInsightsButton = document.getElementById('student-insights-button');
+        const messageDisplay = document.getElementById('message-display');
+        const loadingIndicator = document.getElementById('loading-indicator');
+        const loadingText = document.getElementById('loading-text');
+        const shareButton = document.getElementById('share-button');
+
+        // --- HELPER FUNCTIONS ---
+        function typeWriter(element, text, speed = 30) {
+            clearTimeout(typeWriterTimeout);
+            element.innerHTML = ""; 
+            let i = 0;
+            function type() {
+                if (i < text.length) {
+                    element.innerHTML += text.charAt(i);
+                    i++;
+                    typeWriterTimeout = setTimeout(type, speed);
+                }
+            }
+            type();
+        }
+
+        function showMessage(message, type = 'info') {
+            messageDisplay.innerHTML = message;
+            messageDisplay.classList.remove('hidden', 'message-success', 'message-error', 'message-info');
+            messageDisplay.classList.add(`message-${type}`);
+        }
+
+        function hideMessage() {
+            messageDisplay.classList.add('hidden');
+        }
+
+        function showLoading() {
+            const loadingMessages = ["Taare check kar raha hu...", "Brainwaves analyze ho rahi hain...", "Thoda time do, soch raha hu...", "Future dekhne ki koshish jaari hai..."];
+            loadingText.textContent = loadingMessages[Math.floor(Math.random() * loadingMessages.length)];
+            questionTextElement.classList.add('hidden');
+            userInputElement.classList.add('hidden');
+            loadingIndicator.classList.remove('hidden');
+        }
+
+        function hideLoading() {
+            questionTextElement.classList.remove('hidden');
+            loadingIndicator.classList.add('hidden');
+        }
+        
+        function copyToClipboard(text, successMessage) {
+            const textArea = document.createElement("textarea");
+            textArea.value = text;
+            textArea.style.position = "absolute";
+            textArea.style.left = "-9999px";
+            document.body.appendChild(textArea);
+            textArea.focus();
+            textArea.select();
+            try {
+                document.execCommand('copy');
+                showMessage(successMessage, 'success');
+            } catch (err) {
+                showMessage('Copy nahi hua!', 'error');
+            }
+            document.body.removeChild(textArea);
+        }
+
+        function getInitials(name) {
+            return name.split(' ').map(word => word.charAt(0)).join('').toUpperCase();
+        }
+
+        function getLastRollDigit(rollNumber) {
+            return parseInt(rollNumber.slice(-1), 10);
+        }
+
+        // --- NEW DYNAMIC QUESTION ENGINE ---
+        function findBestQuestion() {
+            let bestQuestion = { score: Infinity, question: null };
+
+            const questionStrategies = [
+                { type: 'subject', generator: generateSubjectQuestions },
+                { type: 'roll_trick_digit', generator: generateRollDigitQuestions },
+                { type: 'name_length', generator: generateNameLengthQuestion }
+            ];
+
+            for (const strategy of questionStrategies) {
+                const questions = strategy.generator();
+                for (const question of questions) {
+                    if (askedQuestions.has(question.id)) continue;
+
+                    const yesCount = remainingStudents.filter(question.filter).length;
+                    const noCount = remainingStudents.length - yesCount;
+
+                    if (yesCount === 0 || noCount === 0) continue;
+
+                    let score = Math.abs(yesCount - noCount) + (yesCount + noCount);
+                    if(yesCount === 1 || noCount === 1) {
+                        score = 0; // Prioritize questions that can lead to a direct guess
+                    }
+
+                    if (score < bestQuestion.score) {
+                        bestQuestion = { score, question };
+                    }
+                }
+            }
+            
+            if (questionCounter === 1 || questionCounter === 4) {
+                return { type: 'fun_question' };
+            }
+
+            return bestQuestion.question;
+        }
+
+        function generateSubjectQuestions() {
+            const subjects = new Set();
+            remainingStudents.forEach(s => s.subjects.forEach(sub => subjects.add(sub)));
+            return Array.from(subjects).map(sub => ({
+                id: sub,
+                type: 'subject',
+                text: `Kya ye person tumhari ${sub} class mein hai?`,
+                filter: s => s.subjects.includes(sub)
+            }));
+        }
+
+        function generateRollDigitQuestions() {
+            const lastDigits = new Set();
+            remainingStudents.forEach(s => lastDigits.add(getLastRollDigit(s.rollNumber)));
+            return Array.from(lastDigits).map(digit => ({
+                id: `roll_digit_${digit}`,
+                type: 'roll_trick_digit',
+                text: `Ruko... ek number flash ho raha hai... ${digit}... kya unke roll number ka aakhri digit **${digit}** hai?`,
+                filter: s => getLastRollDigit(s.rollNumber) === digit
+            }));
+        }
+        
+        function generateNameLengthQuestion() {
+            return [{
+                id: 'name_length',
+                type: 'name_length',
+                text: "Kya is person ka first name chhota hai (5 letters ya usse kam)?",
+                filter: s => s.name.split(' ')[0].length <= 5
+            }];
+        }
+
+        // --- CORE GAME LOGIC ---
+        function startGame() {
+            remainingStudents = [...studentsData];
+            askedQuestions.clear();
+            questionCounter = 0;
+            lastGuessedStudent = null;
+            hideMessage();
+            askQuestion();
+            startButton.classList.add('hidden');
+            restartButton.classList.add('hidden');
+            studentInsightsButton.classList.add('hidden');
+            shareButton.classList.add('hidden');
+        }
+
+        function askQuestion() {
+            hideLoading();
+            userInputElement.value = '';
+            yesButton.classList.add('hidden');
+            noButton.classList.add('hidden');
+            submitButton.classList.add('hidden');
+            userInputElement.classList.add('hidden');
+            studentInsightsButton.classList.add('hidden');
+            shareButton.classList.add('hidden');
+
+            if (remainingStudents.length === 0) {
+                typeWriter(questionTextElement, "Sorry bhai, is info se koi nahi mila. Shayad kuch galat bataya hai. 😥");
+                resetGame();
+                return;
+            }
+
+            if (remainingStudents.length === 1 && questionCounter > 1) {
+                 const guessedStudent = remainingStudents[0];
+                 lastGuessedStudent = guessedStudent;
+                 typeWriter(questionTextElement, `Okay, samajh gaya... Tum ${guessedStudent.name} ke baare mein soch rahe ho na? 🤔`);
+                 yesButton.classList.remove('hidden');
+                 noButton.classList.remove('hidden');
+                 return;
+            }
+
+            if (questionCounter === 0) {
+                currentQuestion = { type: 'initials' };
+                typeWriter(questionTextElement, "Chalo shuru karte hain... Jiske baare mein soch rahe ho, uske naam ke initials batao? (Jaise Ritik Raj Gupta ke liye 'RRG')");
+                userInputElement.classList.remove('hidden');
+                submitButton.classList.remove('hidden');
+            } else {
+                currentQuestion = findBestQuestion();
+                if (!currentQuestion) {
+                     if (remainingStudents.length > 0) {
+                        const guessedStudent = remainingStudents[0];
+                        lastGuessedStudent = guessedStudent;
+                        typeWriter(questionTextElement, `Ye thoda mushkil hai! Mera best guess hai... ${guessedStudent.name}? 🤔`);
+                        yesButton.classList.remove('hidden');
+                        noButton.classList.remove('hidden');
+                    } else {
+                        typeWriter(questionTextElement, "Main haar gaya! Tumne kaafi mysterious person socha hai. Phir se try karein!");
+                        resetGame();
+                    }
+                    return;
+                }
+                
+                if (currentQuestion.type === 'fun_question') {
+                    displayRandomFunQuestion();
+                } else {
+                    typeWriter(questionTextElement, currentQuestion.text);
+                    yesButton.classList.remove('hidden');
+                    noButton.classList.remove('hidden');
+                }
+            }
+        }
+
+        function handleAnswer(answer) {
+            showLoading();
+            hideMessage();
+
+            setTimeout(() => {
+                let filterFunction;
+                switch(currentQuestion.type) {
+                    case 'initials':
+                        const userInitials = answer.toUpperCase().trim();
+                        filterFunction = s => getInitials(s.name) === userInitials;
+                        if (remainingStudents.filter(filterFunction).length === 0) {
+                            showMessage("Is initial se koi nahi mila. Phir se try karein. 😟", 'error');
+                            resetGame(); return;
+                        }
+                        break;
+                    case 'subject':
+                    case 'roll_trick_digit':
+                    case 'name_length':
+                        filterFunction = (answer === 'yes') ? currentQuestion.filter : s => !currentQuestion.filter(s);
+                        askedQuestions.add(currentQuestion.id);
+                        break;
+                    case 'fun_question':
+                        // Fun questions don't filter the list
+                        break;
+                }
+                
+                if (filterFunction) {
+                    remainingStudents = remainingStudents.filter(filterFunction);
+                }
+                
+                questionCounter++;
+                askQuestion();
+            }, 1000);
+        }
+
+        function displayRandomFunQuestion() {
+            let availableFunQuestions = funQuestions.filter(q => !askedQuestions.has(q));
+            if (availableFunQuestions.length === 0) { 
+                funQuestions.forEach(q => askedQuestions.delete(q));
+                availableFunQuestions = funQuestions;
+            }
+            const question = availableFunQuestions[Math.floor(Math.random() * availableFunQuestions.length)];
+            askedQuestions.add(question);
+            typeWriter(questionTextElement, question);
+            yesButton.classList.remove('hidden');
+            noButton.classList.remove('hidden');
+        }
+
+        function resetGame() {
+            hideLoading();
+            userInputElement.classList.add('hidden');
+            submitButton.classList.add('hidden');
+            yesButton.classList.add('hidden');
+            noButton.classList.add('hidden');
+            restartButton.classList.remove('hidden');
+            questionTextElement.classList.remove('hidden'); 
+
+            if (lastGuessedStudent) {
+                studentInsightsButton.classList.remove('hidden');
+                shareButton.classList.remove('hidden');
+            } else {
+                studentInsightsButton.classList.add('hidden');
+                shareButton.classList.add('hidden');
+            }
+        }
+
+        async function getStudentInsights() {
+            showLoading();
+            hideMessage();
+            studentInsightsButton.disabled = true;
+            questionTextElement.classList.add('hidden'); 
+
+            let insightMessage = "";
+            if (lastGuessedStudent) {
+                const student = lastGuessedStudent;
+                const insights = [
+                    `Pakad liya! ${student.name}. Inka attendance 75% hai, par 70% proxy hai. 😜`,
+                    `Aha! ${student.name}. Inke notes exam se ek raat pehle national property ban jaate hain.`,
+                    `It's ${student.name}! Inko BA Dept ke bahar parking milna utna hi rare hai jitna inka class mein aana.`,
+                    `Got 'em! ${student.name}. Tapri wale bhaiya inko naam se jaante hain, professors shayad nahi. 😂`,
+                    `Wait, it's ${student.name}, right? Inko lagta hai inke secrets safe hain. Mujhe BA Park ke saare kisse pata hain. 🤫`,
+                    `I knew it! ${student.name}. Ye Shankar Bhawan ke khaali classroom mein milenge, lecture hall mein nahi.`,
+                    `Of course, ${student.name}. Ye wahi hai jo 'group study' bolke akele top kar jaata/jaati hai.`,
+                    `Pata tha! ${student.name} hi hai. Inke jaisa helpful dost poore batch mein nahi milega. ✨`,
+                    `Gotcha! ${student.name}. Ye banda/bandi group ka glue hai, sabko saath leke chalta/chalti hai.`,
+                    `Ye ${student.name} hain! Inka 'bas 5 minute aur' kabhi khatam nahi hota.`,
+                    `Pehchan liya! ${student.name}. Ye future ke neta hain, campus mein abhi se bhashan shuru.`,
+                    `Ye ${student.name} hain! Exam ke ek din pehle syllabus poochne wale legend yahi hain.`,
+                    `Akinator reports: ${student.name} is the reason tapri waale ne nayi bike le li.`,
+                    `Ye ${student.name} hain! Inki social life inke grades se zyada active hai.`,
+                    `Ye ${student.name} hain! Har college event mein 'organizer' ban jaate hain, kaam ho ya na ho.`,
+                    `Ye ${student.name} hain! Inka 'last seen' hamesha 'yesterday' rehta hai, par online 24/7 hain.`,
+                    `Ye ${student.name} hain! Jo "bhai, thoda help kar de" bolke poora assignment copy kar leta/leti hai.`,
+                    `Ye ${student.name} hain! Jo har semester ke baad kehte hain: "Agli baar se pakka padhunga/padhungi".`,
+                    `Ye ${student.name} hain! Jinka phone hamesha silent pe rehta hai, par dosto ke liye 24/7 available.`,
+                    `Ye ${student.name} hain! Jo class mein first bencher jaisa behave karte hain, par result last bencher wala aata hai.`,
+                    `Ye ${student.name} hain! Jo har fest mein sabse aage dikhte hain, class mein kabhi nahi.`,
+                    `Ye ${student.name} hain! Jo professor ke joke pe sabse zor se haste hain.`,
+                    `Ye ${student.name} hain! Jinke paas hamesha extra pen hota hai. Lifesaver!`,
+                    `Ye ${student.name} hain! Jo har baat pe bolte hain, "Chill, ho jayega."`,
+                    `Ye ${student.name} hain! Jinka talent class mein nahi, college ke bahar dikhta hai.`,
+                    `Ye ${student.name} hain! Jo har plan ke liye ready rehte hain, bas padhai chhodkar.`,
+                    `Ye ${student.name} hain! Jinke paas har problem ka 'jugaad' hota hai.`,
+                    `Ye ${student.name} hain! Jo class bunk karke BA Park mein future plan karte hain.`,
+                    `Ye ${student.name} hain! Jinka favourite hangout spot Shankar Bhawan ki seedhiyan hain.`,
+                    `Ye ${student.name} hain! Jo kehte hain "Sagar mein kuch nahi hai", par weekend pe bhi ghar nahi jaate.`,
+                ];
+                insightMessage = insights[Math.floor(Math.random() * insights.length)];
+            } else {
+                insightMessage = "Error 404: Character not found. Ye banda/bandi itna mysterious hai ki shayad sirf exam form bharne aata/aati hai.";
+            }
+
+            await new Promise(resolve => setTimeout(resolve, 1000));
+            
+            hideLoading();
+            showMessage(`🔥 Insight: ${insightMessage}`, 'info');
+            studentInsightsButton.disabled = false;
+            restartButton.classList.remove('hidden');
+            if (lastGuessedStudent) {
+                shareButton.classList.remove('hidden');
+            }
+        }
+
+        async function shareResult() {
+            const shareUrl = 'https://ritikakinator.blogspot.com/2025/08/utd-akinator.html';
+            const shareText = `I challenged the UTD Akinator & it guessed ${lastGuessedStudent ? lastGuessedStudent.name : 'my friend'}! 🔥 Can it guess yours?`;
+            
+            if (navigator.share && navigator.canShare) {
+                showMessage('Screenshot taiyaar ho raha hai...', 'info');
+                try {
+                    const canvas = await html2canvas(appElement, { backgroundColor: '#1a1a1a' });
+                    canvas.toBlob(async (blob) => {
+                        const file = new File([blob], 'akinator-result.png', { type: 'image/png' });
+                        const shareData = {
+                            files: [file],
+                            title: 'UTD Akinator Result',
+                            text: shareText,
+                            url: shareUrl
+                        };
+                        if (navigator.canShare(shareData)) {
+                            await navigator.share(shareData);
+                            hideMessage();
+                        } else {
+                             await navigator.share({ title: 'UTD Akinator', text: shareText, url: shareUrl });
+                        }
+                    }, 'image/png');
+                } catch (err) {
+                    await navigator.share({ title: 'UTD Akinator', text: shareText, url: shareUrl });
+                }
+            } else {
+                copyToClipboard(shareUrl, 'Sharing not supported. Link Copy ho gaya! 🔗');
+            }
+        }
+
+        // --- EVENT LISTENERS ---
+        startButton.addEventListener('click', startGame);
+        submitButton.addEventListener('click', () => handleAnswer(userInputElement.value));
+        userInputElement.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') handleAnswer(userInputElement.value);
+        });
+        yesButton.addEventListener('click', () => {
+            if (lastGuessedStudent) {
+                showMessage(`Dekha! Bola tha na! Ye ${lastGuessedStudent.name} hi hai! 🎉`, 'success');
+                resetGame();
+            } else {
+                handleAnswer('yes');
+            }
+        });
+        noButton.addEventListener('click', () => {
+            if (lastGuessedStudent) {
+                showMessage("Arey yaar, galat ho gaya! Chalo phir se try karte hain! 😅", 'info');
+                remainingStudents = remainingStudents.filter(s => s.name !== lastGuessedStudent.name);
+                lastGuessedStudent = null;
+                askQuestion();
+            } else {
+                handleAnswer('no');
+            }
+        });
+        restartButton.addEventListener('click', startGame);
+        studentInsightsButton.addEventListener('click', getStudentInsights);
+        shareButton.addEventListener('click', shareResult);
+        
+        // Initial state
+        document.addEventListener('DOMContentLoaded', () => {
+            typeWriter(questionTextElement, "Apne batch ke kisi student ke baare mein socho... Main tumhara dimaag padh lunga. 😉");
+            hideLoading();
+        });
+    </script>
+</body>
+</html>
